@@ -1,0 +1,1736 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollup Financial OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg: oklch(1 0 0);
+    --ink: oklch(0.215 0.012 255);
+    --muted: oklch(0.45 0.014 255);
+    --faint: oklch(0.575 0.012 255);
+    --line: oklch(0.922 0.004 255);
+    --surface: oklch(0.977 0.003 255);
+    --blush: oklch(0.966 0.016 163);
+    --primary: oklch(0.46 0.10 163);
+    --primary-deep: oklch(0.38 0.09 163);
+    --primary-lift: oklch(0.79 0.13 163);
+    --teal: oklch(0.42 0.09 168);
+    --teal-tint: oklch(0.95 0.028 165);
+    --ochre: oklch(0.52 0.11 78);
+    --ochre-tint: oklch(0.958 0.032 85);
+    --dark: oklch(0.185 0.014 255);
+    --dark-2: oklch(0.235 0.015 255);
+    --dark-line: oklch(0.325 0.014 255);
+    --light-on-dark: oklch(0.968 0.004 255);
+    --muted-on-dark: oklch(0.755 0.012 255);
+    --danger: oklch(0.50 0.19 25);
+    --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Spline Sans Mono", "SF Mono", Menlo, monospace;
+    --r-card: 14px;
+    --r-ctl: 10px;
+    --z-nav: 30; --z-dialog: 50;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:16.5px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%}
+  a{color:inherit}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font:inherit;color:inherit}
+  :focus-visible{outline:2.5px solid var(--primary);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
+  .mono{font-family:var(--mono)}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  h1,h2,h3{font-weight:800;letter-spacing:-0.022em;line-height:1.1;text-wrap:balance}
+  h1{font-size:clamp(2.25rem,4.6vw,3.55rem)}
+  h2{font-size:clamp(1.65rem,3vw,2.3rem)}
+  h3{font-size:1.22rem;letter-spacing:-0.015em;line-height:1.25}
+  .lede{font-size:clamp(1.05rem,1.6vw,1.22rem);color:var(--muted);line-height:1.65;max-width:60ch;text-wrap:pretty}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-weight:600;font-size:.97rem;letter-spacing:-0.008em;
+    padding:12px 22px;border-radius:10px;
+    transition:transform .18s cubic-bezier(.22,1,.36,1), background-color .18s ease, color .18s ease, border-color .18s ease;
+    text-decoration:none;white-space:nowrap;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{background:oklch(0.12 0.01 255)}
+  .btn-ghost{border:1.5px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--ink)}
+  .btn-ondark{background:var(--light-on-dark);color:var(--dark)}
+  .btn-ondark:hover{background:#fff}
+  .btn-sm{padding:10px 20px;font-size:.95rem}
+
+  /* ── nav ─────────────────────────────── */
+  .nav{
+    position:sticky;top:0;z-index:var(--z-nav);
+    background:var(--dark);color:var(--light-on-dark);
+    border-bottom:1px solid var(--dark-line);
+  }
+  .nav-in{display:flex;align-items:center;gap:30px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand .word{font-weight:800;font-size:1.45rem;letter-spacing:-0.04em;line-height:1;transform:translateY(-1px)}
+  .nav .brand .word{color:#fff}
+  .nav-links{display:flex;gap:24px;margin-left:14px;font-size:.94rem;font-weight:500;color:var(--muted-on-dark)}
+  .nav-links a{text-decoration:none;padding:6px 2px;transition:color .15s ease}
+  .nav-links a:hover{color:#fff}
+  .nav-links a[aria-current="page"]{color:var(--primary-lift);font-weight:600}
+  .nav-cta{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .nav .btn-ghost{border-color:var(--dark-line);color:var(--light-on-dark)}
+  .nav .btn-ghost:hover{border-color:var(--muted-on-dark)}
+  .nav .btn-primary{background:var(--primary);color:#fff}
+  .nav .btn-primary:hover{background:var(--primary-deep)}
+  @media(max-width:820px){ .nav-links{display:none} }
+
+  /* textures */
+  .dotgrid{position:relative}
+  .dotgrid::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(oklch(0.845 0.008 255) 1.1px, transparent 1.1px);
+    background-size:22px 22px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 80% at 65% 20%, #000 0%, transparent 68%);
+    mask-image:radial-gradient(ellipse 90% 80% at 65% 20%, #000 0%, transparent 68%);
+  }
+  .dotgrid>.wrap{position:relative}
+  .grain::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .glow-emerald{position:relative;overflow:hidden}
+  .glow-emerald::before{
+    content:"";position:absolute;pointer-events:none;
+    width:820px;height:820px;border-radius:50%;
+    background:radial-gradient(circle, oklch(0.46 0.10 163/.28) 0%, transparent 62%);
+    top:-380px;right:-180px;
+  }
+  .glow-emerald>.wrap{position:relative}
+
+  /* hero email capture */
+  .capture{display:flex;gap:10px;max-width:470px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:5px 5px 5px 16px;align-items:center;box-shadow:0 1px 2px oklch(0.2 0.01 255/.05)}
+  .capture:focus-within{border-color:var(--ink)}
+  .capture input{border:none;outline:none;flex:1;font-size:.98rem;min-width:0;background:transparent;padding:9px 0}
+  .capture input::placeholder{color:var(--faint)}
+  .capture .btn{flex-shrink:0}
+  .capture-err{font-size:.84rem;color:var(--danger);display:none;margin-top:6px}
+  .capture-err.show{display:block}
+
+  /* ticker */
+  .ticker{background:var(--dark);color:var(--light-on-dark);border-top:1px solid var(--dark-line);overflow:hidden;padding:13px 0;position:relative}
+  .ticker-track{display:flex;gap:56px;white-space:nowrap;font-family:var(--mono);font-size:.78rem;color:var(--muted-on-dark);width:max-content}
+  .ticker-track b{color:var(--primary-lift);font-weight:600}
+  .ticker-track .tl{color:oklch(0.62 0.01 255)}
+  html.anim .ticker-track{animation:tick 46s linear infinite}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media(prefers-reduced-motion:reduce){ html.anim .ticker-track{animation:none} }
+
+  /* bento */
+  .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+  .b-cell{
+    grid-column:span 3;
+    border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden;
+    display:flex;flex-direction:column;
+    transition:border-color .25s ease, transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
+  }
+  .b-cell:hover{border-color:oklch(0.72 0.06 163);transform:translateY(-3px);box-shadow:0 18px 44px -30px oklch(0.3 0.05 163/.45)}
+  .b-cell.wide{grid-column:span 4}
+  .b-cell.narrow{grid-column:span 2}
+  @media(max-width:880px){ .b-cell,.b-cell.wide,.b-cell.narrow{grid-column:span 6} }
+  .b-head{padding:22px 24px 0;display:flex;flex-direction:column;gap:6px}
+  .b-head h3{font-size:1.08rem}
+  .b-head p{font-size:.9rem;color:var(--muted);line-height:1.5;max-width:52ch}
+  .b-body{padding:18px 24px 24px;margin-top:auto}
+  .b-cell .soon{align-self:flex-start;font-family:var(--mono);font-size:.66rem;color:var(--ochre);background:var(--ochre-tint);padding:3px 10px;border-radius:999px;margin-bottom:2px}
+  .b-inset{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+  .b-body .mock{box-shadow:none;border-radius:12px}
+
+  /* ── hero ─────────────────────────────── */
+  .hero{padding:clamp(54px,7vw,92px) 0 clamp(48px,6vw,76px);overflow:hidden}
+  .hero-slogan{font-size:clamp(2.3rem,6vw,4.6rem);letter-spacing:-0.032em;line-height:1.04}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(36px,5vw,72px);align-items:center}
+  @media(max-width:940px){ .hero-grid{grid-template-columns:1fr} }
+  .hero h1 .rasp{color:var(--primary)}
+  .hero-copy{display:flex;flex-direction:column;gap:26px}
+  .hero-tagline{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.85rem;color:var(--teal);font-weight:500}
+  .hero-tagline::before{content:"";width:26px;height:2px;background:var(--teal);border-radius:2px}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .hero-note{font-size:.92rem;color:var(--faint)}
+  .hero-note strong{color:var(--teal);font-weight:600}
+
+  /* ledger card */
+  .ledger{
+    background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);
+    box-shadow:0 1px 2px oklch(0.2 0.01 255/.05), 0 16px 40px -28px oklch(0.2 0.02 255/.25);
+    overflow:hidden;
+  }
+  .ledger-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .ledger-dot{width:34px;height:34px;border-radius:9px;background:var(--blush);display:grid;place-items:center;color:var(--primary);font-weight:800;font-size:1.05rem}
+  .ledger-head .t{font-weight:700;font-size:.98rem;letter-spacing:-0.01em;line-height:1.2}
+  .ledger-head .s{font-size:.8rem;color:var(--faint)}
+  .ledger-sync{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--teal);background:var(--teal-tint);padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .ledger-stats{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line)}
+  .ledger-stats>div{padding:14px 20px}
+  .ledger-stats>div+div{border-left:1px solid var(--line)}
+  .ledger-stats .k{font-size:.72rem;color:var(--faint);letter-spacing:.04em;text-transform:uppercase}
+  .ledger-stats .v{font-family:var(--mono);font-size:1.22rem;font-weight:600;letter-spacing:-0.02em}
+  .ledger-rows{padding:6px 0}
+  .lrow{display:flex;align-items:center;gap:12px;padding:10px 20px;font-size:.92rem}
+  .lrow+.lrow{border-top:1px dashed var(--line)}
+  .lrow .city{font-weight:600;flex:1;letter-spacing:-0.01em}
+  .lrow .rev{font-family:var(--mono);font-size:.88rem;color:var(--muted)}
+  .pill{font-family:var(--mono);font-size:.7rem;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .pill-ok{background:var(--teal-tint);color:var(--teal)}
+  .pill-watch{background:var(--ochre-tint);color:var(--ochre)}
+  .ledger-run{background:var(--surface);border-top:1px solid var(--line);padding:13px 20px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ledger-run .lbl{font-size:.8rem;font-weight:600;margin-right:6px}
+  .stage{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:.74rem;color:var(--faint);transition:color .3s ease}
+  .stage .tick{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:all .3s ease}
+  .stage.done{color:var(--teal)} .stage.done .tick{background:var(--teal);border-color:var(--teal);color:#fff}
+  .stage-sep{color:var(--line)}
+  .demo-tag{font-family:var(--mono);font-size:.7rem;color:var(--faint);text-align:right;padding:9px 20px 11px;border-top:1px solid var(--line)}
+
+  /* ── sections ─────────────────────────── */
+  section{padding:clamp(58px,8vw,104px) 0}
+  .sec-head{max-width:720px;display:flex;flex-direction:column;gap:16px;margin-bottom:clamp(34px,5vw,60px)}
+  .sec-head.centered{margin-left:auto;margin-right:auto;text-align:center;align-items:center}
+
+  /* fragmentation */
+  .frag{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .frag-stage{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(20px,4vw,48px);align-items:center}
+  @media(max-width:820px){ .frag-stage{grid-template-columns:1fr;justify-items:center} .frag-arrow{transform:rotate(90deg)} }
+  .chips{display:flex;flex-wrap:wrap;gap:10px;max-width:420px;justify-content:center;align-content:center;margin:0 auto}
+  .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.88rem;color:var(--muted);white-space:nowrap}
+  .frag-arrow{color:var(--faint)}
+  .one-layer{
+    background:var(--dark);color:var(--light-on-dark);border-radius:var(--r-card);
+    padding:26px 28px;min-width:min(340px,100%);display:flex;flex-direction:column;gap:14px;
+  }
+  .one-layer .brand-line{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.2rem;letter-spacing:-0.035em}
+  .one-layer ul{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:.9rem;color:var(--muted-on-dark)}
+  .one-layer li{display:flex;justify-content:space-between;gap:18px}
+  .one-layer li b{color:var(--light-on-dark);font-weight:600;font-family:var(--mono);font-size:.8rem}
+  .one-layer li .st-ok{color:oklch(0.80 0.12 165)}
+
+  /* browser-frame dashboard shot */
+  .browser{margin-top:clamp(34px,5vw,56px);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:0 1px 2px oklch(0.2 0.01 255/.05), 0 28px 70px -40px oklch(0.2 0.03 255/.4)}
+  .browser-bar{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .browser-bar .dots{display:flex;gap:6px}
+  .browser-bar .dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .browser-bar .url{flex:1;max-width:420px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:5px 12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app{display:grid;grid-template-columns:198px minmax(0,1fr)}
+  .app-side{border-right:1px solid var(--line);background:var(--surface);padding:14px 10px;display:flex;flex-direction:column;gap:2px;font-size:.82rem}
+  .app-side .as-org{display:flex;align-items:center;gap:8px;font-weight:700;padding:6px 10px 12px;font-size:.85rem}
+  .app-side .as-org .ledger-dot{width:24px;height:24px;border-radius:7px;font-size:.72rem}
+  .app-side a{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none}
+  .app-side a.on{background:var(--blush);color:var(--primary);font-weight:600}
+  .app-side .as-group{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:12px 10px 4px}
+  .app-main{padding:20px 22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+  .app-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .app-head h3{font-size:1.05rem}
+  .app-head .crumb{font-family:var(--mono);font-size:.72rem;color:var(--faint)}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .stat .k{font-size:.76rem;color:var(--muted);font-weight:600}
+  .stat .mo{font-size:.68rem;color:var(--faint)}
+  .stat .v{font-family:var(--mono);font-size:1.28rem;font-weight:600;letter-spacing:-0.02em;margin-top:4px}
+  .stat .d{font-size:.72rem;margin-top:2px}
+  .stat .d.up{color:var(--teal)} .stat .d.dn{color:var(--danger)}
+  .chart-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .chartcard{border:1px solid var(--line);border-radius:12px;padding:14px 15px 10px;min-width:0}
+  .chartcard .k{font-size:.8rem;font-weight:600;margin-bottom:8px}
+  .chartcard svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:14px;font-size:.68rem;color:var(--faint);margin-top:6px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  .exp-table{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .exp-table .k{font-size:.8rem;font-weight:600;padding:12px 15px;border-bottom:1px solid var(--line)}
+  .exp-row{display:flex;gap:12px;padding:9px 15px;font-size:.8rem;align-items:center}
+  .exp-row+.exp-row{border-top:1px dashed var(--line)}
+  .exp-row .d{color:var(--faint);font-family:var(--mono);font-size:.72rem;width:64px;flex-shrink:0}
+  .exp-row .desc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .exp-row .amt{font-family:var(--mono);font-size:.76rem}
+  @media(max-width:840px){
+    .app{grid-template-columns:1fr} .app-side{display:none}
+    .stat-row{grid-template-columns:1fr} .chart-row{grid-template-columns:1fr}
+  }
+
+  /* how it works */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+  @media(max-width:820px){ .steps{grid-template-columns:1fr 1fr} }
+  @media(max-width:560px){ .steps{grid-template-columns:1fr} }
+  .step{padding:26px 26px 30px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+  .step .n{font-family:var(--mono);font-size:.8rem;color:var(--primary);font-weight:600}
+  .step h3{font-size:1.06rem}
+  .step p{font-size:.92rem;color:var(--muted);line-height:1.55}
+  .step{cursor:pointer;transition:background .2s ease}
+  .step:hover{background:var(--surface)}
+  .step.sel{background:var(--blush)}
+  .step .view-hint{margin-top:auto;padding-top:10px;font-family:var(--mono);font-size:.7rem;color:var(--primary);opacity:0;transition:opacity .2s ease}
+  .step:hover .view-hint,.step.sel .view-hint{opacity:1}
+
+  /* step panels */
+  .step-panel{margin-top:22px}
+  .step-panel[hidden]{display:none}
+  .panel-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:0 1px 2px oklch(0.2 0.01 255/.05), 0 24px 60px -40px oklch(0.2 0.03 255/.35)}
+  .panel-body{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+  .mini-stats{display:flex;gap:10px;flex-wrap:wrap}
+  .mini-stat{border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-width:118px}
+  .mini-stat .k{font-size:.68rem;color:var(--muted);font-weight:600}
+  .mini-stat .v{font-family:var(--mono);font-size:1.05rem;font-weight:600;letter-spacing:-0.02em}
+  .mini-stat .v .up{color:var(--teal);font-size:.72rem}
+  .mini-stat.warn .v{color:var(--ochre)} .mini-stat.bad .v{color:var(--danger)}
+  .panel-note{font-size:.8rem;color:var(--faint)}
+  .panel-note b{color:var(--teal);font-weight:600}
+  .hm{display:grid;grid-template-columns:minmax(96px,auto) repeat(6,minmax(28px,1fr));gap:5px;align-items:center;font-size:.72rem;max-width:520px}
+  .hm .hm-lab{color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+  .hm .hm-mo{font-family:var(--mono);font-size:.62rem;color:var(--faint);text-align:center}
+  .hm i{display:block;height:19px;border-radius:5px}
+  .hm i.ok{background:oklch(0.62 0.13 155)} .hm i.req{background:oklch(0.80 0.13 85)} .hm i.due{background:oklch(0.60 0.19 25)} .hm i.ns{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+
+  /* report generation */
+  .gen-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:stretch}
+  @media(max-width:760px){ .gen-grid{grid-template-columns:1fr} }
+  .gen-src{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .gen-src .k{font-size:.8rem;font-weight:600}
+  .gen-step{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.76rem;color:var(--faint);transition:color .3s ease}
+  .gen-step .tick{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.58rem;color:transparent;flex-shrink:0;transition:all .3s ease}
+  .gen-step.done{color:var(--teal)} .gen-step.done .tick{background:var(--teal);border-color:var(--teal);color:#fff}
+  .gen-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+  .gen-chips span{font-family:var(--mono);font-size:.68rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+  .gen-doc{border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:opacity .6s ease}
+  html.anim .gen-doc.assembling{opacity:.25}
+  .gen-doc .doc-tag{font-family:var(--mono);font-size:.68rem;color:var(--primary)}
+  .gen-doc h4{font-size:1.1rem;font-weight:800;letter-spacing:-0.018em}
+  .gen-doc .sum{font-size:.88rem;color:var(--muted);line-height:1.55}
+  .gen-doc .doc-stats{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:.78rem}
+  .gen-doc .doc-stats b{font-weight:600;font-size:.95rem;display:block;letter-spacing:-0.02em}
+  .gen-doc .doc-stats span{color:var(--faint)}
+  .gen-foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .live-tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.7rem;color:var(--teal)}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  html.anim .live-dot{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  @media(prefers-reduced-motion:reduce){ html.anim .live-dot{animation:none} }
+  .feed-row{display:flex;gap:10px;font-size:.8rem;align-items:baseline}
+  .feed-row .t{font-family:var(--mono);font-size:.66rem;color:var(--faint);width:52px;flex-shrink:0}
+  .feed-row .dest{font-family:var(--mono);font-size:.64rem;color:var(--primary);background:var(--blush);border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .feed-row .what{flex:1;min-width:0;color:var(--muted)}
+  .room-row{display:flex;gap:10px;align-items:center;font-size:.86rem;padding:7px 0}
+  .room-row+.room-row{border-top:1px dashed var(--line)}
+  .room-row .nm{font-weight:600}
+  .room-row .st{margin-left:auto;font-family:var(--mono);font-size:.7rem;color:var(--teal)}
+  .room-row .st.warn{color:var(--ochre)}
+  .share-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .share-chips span{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--surface)}
+  .share-chips b{font-weight:600}
+  .share-chips .mono{font-size:.66rem;color:var(--faint)}
+
+  /* layers */
+  .layers{display:flex;flex-direction:column;gap:14px;max-width:880px;margin:0 auto}
+  .layer{border-radius:var(--r-card);padding:24px 28px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
+  @media(max-width:640px){ .layer{grid-template-columns:1fr;gap:10px} }
+  .layer .ln{font-family:var(--mono);font-size:.78rem;font-weight:600;line-height:1.9}
+  .layer h3{font-size:1.12rem;margin-bottom:6px}
+  .layer p{font-size:.93rem;line-height:1.55;max-width:60ch}
+  .layer .l-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .layer .l-tags span{font-family:var(--mono);font-size:.74rem;padding:5px 12px;border-radius:999px}
+  .layer-1{background:oklch(0.30 0.06 165);color:#fff;margin-left:0}
+  .layer-1 .ln{color:oklch(0.85 0.10 163)}
+  .layer-1 p{color:oklch(0.92 0.03 163)}
+  .layer-1 .l-tags span{background:oklch(1 0 0/.16);color:#fff}
+  .layer-2{background:var(--dark);color:var(--light-on-dark);margin-left:clamp(0px,3vw,34px)}
+  .layer-2 .ln{color:var(--primary-lift)}
+  .layer-2 p{color:var(--muted-on-dark)}
+  .layer-2 .l-tags span{background:oklch(1 0 0/.09);color:var(--light-on-dark)}
+  .layer-3{background:var(--surface);border:1.5px dashed var(--line);margin-left:clamp(0px,6vw,68px)}
+  .layer-3 .ln{color:var(--teal)}
+  .layer-3 p{color:var(--muted)}
+  .layer-3 .l-tags span{background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+  .layer-3 .soon-flag{font-family:var(--mono);font-size:.68rem;color:var(--teal);background:var(--teal-tint);padding:3px 10px;border-radius:999px;margin-left:10px;vertical-align:middle}
+
+  /* feature rows */
+  .feature{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);align-items:center;padding:clamp(30px,4vw,52px) 0}
+  .feature+.feature{border-top:1px solid var(--line)}
+  .feature.flip .f-copy{order:2} .feature.flip .f-mock{order:1}
+  @media(max-width:900px){ .feature{grid-template-columns:1fr} .feature.flip .f-copy{order:1} .feature.flip .f-mock{order:2} }
+  .f-copy{display:flex;flex-direction:column;gap:14px}
+  .f-kicker{font-family:var(--mono);font-size:.8rem;color:var(--primary);font-weight:500}
+  .f-copy p{color:var(--muted);max-width:52ch;text-wrap:pretty}
+  .f-points{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .f-points li{display:flex;gap:10px;font-size:.95rem;align-items:baseline}
+  .f-points li::before{content:"→";color:var(--primary);font-weight:700;flex-shrink:0}
+  .mock{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;box-shadow:0 1px 2px oklch(0.2 0.01 255/.04), 0 12px 32px -24px oklch(0.2 0.02 255/.18)}
+  .mock-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);font-size:.85rem;font-weight:600}
+  .mock-bar .mono{font-size:.72rem;color:var(--faint);font-weight:400}
+  .mock table{width:100%;border-collapse:collapse;font-size:.88rem}
+  .mock th{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:500;text-align:left;padding:10px 18px;border-bottom:1px solid var(--line)}
+  .mock td{padding:10px 18px;border-bottom:1px dashed var(--line)}
+  .mock tr:last-child td{border-bottom:none}
+  .mock td.r,.mock th.r{text-align:right}
+  .mock .num{font-size:.85rem}
+  .mock .total td{border-top:1.5px solid var(--ink);border-bottom:none;font-weight:700;background:var(--surface)}
+  .calcrow{display:flex;justify-content:space-between;gap:14px;padding:11px 18px;font-size:.92rem;border-bottom:1px dashed var(--line)}
+  .calcrow .k{color:var(--muted)} .calcrow .pct{color:var(--faint);font-family:var(--mono);font-size:.8rem;margin-left:8px}
+  .calcrow.sum{border-bottom:none;background:var(--blush);font-weight:700}
+  .calcrow.sum .k{color:var(--primary)} .calcrow.sum .num{color:var(--primary)}
+
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:clamp(30px,4vw,52px);padding-top:clamp(30px,4vw,52px);border-top:1px solid var(--line)}
+  @media(max-width:720px){ .duo{grid-template-columns:1fr} }
+  .duo-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:24px 26px;display:flex;flex-direction:column;gap:8px}
+  .duo-item h3{font-size:1.04rem}
+  .duo-item p{font-size:.92rem;color:var(--muted)}
+  .duo-item .soon{align-self:flex-start;font-family:var(--mono);font-size:.68rem;color:var(--ochre);background:var(--ochre-tint);padding:3px 10px;border-radius:999px;margin-bottom:4px}
+
+  /* dark band */
+  .boardroom{background:var(--dark);color:var(--light-on-dark)}
+  .boardroom .lede{color:var(--muted-on-dark)}
+  .board-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+  @media(max-width:900px){ .board-grid{grid-template-columns:1fr} }
+  .report{background:var(--dark-2);border:1px solid var(--dark-line);border-radius:var(--r-card);overflow:hidden}
+  .report-head{padding:16px 20px;border-bottom:1px solid var(--dark-line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .report-head .t{font-weight:700;font-size:.95rem}
+  .report-head .badge{font-family:var(--mono);font-size:.7rem;color:oklch(0.80 0.12 165);background:oklch(0.80 0.12 165 / .14);padding:4px 10px;border-radius:999px}
+  .report-body{padding:20px;display:flex;flex-direction:column;gap:14px;font-size:.92rem;color:var(--muted-on-dark)}
+  .report-body .headline{color:var(--light-on-dark);font-weight:700;font-size:1.05rem;letter-spacing:-0.01em}
+  .report-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .report-stats>div{background:oklch(0.30 0.02 350 / .5);border-radius:10px;padding:12px 14px}
+  .report-stats .k{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-on-dark)}
+  .report-stats .v{font-family:var(--mono);font-size:1.1rem;font-weight:600;color:var(--light-on-dark)}
+  .dr-list{list-style:none;display:flex;flex-direction:column;gap:0;border:1px solid var(--dark-line);border-radius:var(--r-card);overflow:hidden}
+  .dr-list li{display:flex;align-items:center;gap:12px;padding:13px 18px;font-size:.92rem;background:var(--dark-2)}
+  .dr-list li+li{border-top:1px solid var(--dark-line)}
+  .dr-list .st{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:oklch(0.80 0.12 165)}
+  .dr-score{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .ring{position:relative;width:74px;height:74px;flex-shrink:0}
+  .ring svg{width:74px;height:74px;transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:1.15rem}
+  .valuation{margin-top:26px;background:oklch(0.30 0.02 350 / .45);border:1px solid var(--dark-line);border-radius:var(--r-card);padding:22px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .valuation .big{font-family:var(--mono);font-weight:600;font-size:2rem;color:var(--primary-lift);letter-spacing:-0.02em}
+  .valuation p{font-size:.92rem;color:var(--muted-on-dark);flex:1;min-width:240px}
+
+  /* pricing */
+  .doors{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+  @media(max-width:900px){ .doors{grid-template-columns:1fr} }
+  .door{border:1px solid var(--line);border-radius:var(--r-card);padding:30px 28px;display:flex;flex-direction:column;gap:18px;background:var(--bg)}
+  .door.featured{border:1.5px solid var(--primary);position:relative;box-shadow:0 0 0 4px oklch(0.46 0.10 163/.09), 0 20px 50px -34px oklch(0.40 0.09 163/.5)}
+  .door.featured .flag{position:absolute;top:-13px;left:26px;background:var(--primary);color:#fff;font-family:var(--mono);font-size:.7rem;padding:4px 12px;border-radius:999px}
+  .door .tier{font-weight:800;font-size:1.3rem;letter-spacing:-0.02em}
+  .door .price{font-family:var(--mono);font-size:1rem;color:var(--muted)}
+  .door .price b{font-size:1.7rem;color:var(--ink);font-weight:600;letter-spacing:-0.03em}
+  .door ul{list-style:none;display:flex;flex-direction:column;gap:9px;font-size:.93rem;flex:1}
+  .door li{display:flex;gap:10px;align-items:baseline}
+  .door li::before{content:"✓";color:var(--teal);font-weight:700;flex-shrink:0}
+  .door li.lock::before{content:"◦";color:var(--faint)}
+  .door li.lock{color:var(--faint)}
+  .door .who{font-size:.85rem;color:var(--faint)}
+  .door.services{background:var(--surface)}
+  .door.services .svc-tag{align-self:flex-start;font-family:var(--mono);font-size:.7rem;color:var(--muted);border:1px solid var(--line);background:var(--bg);padding:4px 11px;border-radius:999px}
+
+  /* two companies */
+  .twoco{background:var(--blush);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .twoco-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px)}
+  @media(max-width:780px){ .twoco-grid{grid-template-columns:1fr} }
+  .co{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);padding:28px;display:flex;flex-direction:column;gap:12px}
+  .co .co-name{font-weight:800;font-size:1.3rem;letter-spacing:-0.035em;display:flex;align-items:center;gap:9px}
+  .co .role{font-family:var(--mono);font-size:.75rem;color:var(--teal)}
+  .co p{font-size:.95rem;color:var(--muted)}
+  .co a{font-weight:600;color:var(--primary);text-decoration:none}
+  .co a:hover{text-decoration:underline}
+
+  /* final band */
+  .final{background:var(--dark);color:var(--light-on-dark);text-align:center}
+  .final h2{font-size:clamp(1.85rem,3.8vw,2.8rem)}
+  .final .lede{color:var(--muted-on-dark);margin:0 auto}
+  .final-in{display:flex;flex-direction:column;align-items:center;gap:26px}
+  .final .btn-onlight{background:#fff;color:var(--ink)}
+  .final .btn-onlight:hover{background:oklch(0.93 0.004 255)}
+  .final .sub{font-size:.9rem;color:var(--muted-on-dark)}
+
+  footer{padding:44px 0 56px;border-top:1px solid var(--line);font-size:.9rem;color:var(--faint)}
+  .foot-in{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+  .foot-in .brand .word{font-size:1.15rem}
+  .foot-links{display:flex;gap:20px;flex-wrap:wrap}
+  .foot-links a{text-decoration:none}
+  .foot-links a:hover{color:var(--ink)}
+  .foot-note{margin-top:16px;max-width:64ch}
+
+  /* ── accountants page extras ───────────── */
+  .queue td .bname{font-weight:600}
+  .queue td .brandtag{font-size:.76rem;color:var(--faint)}
+  .avatar{width:30px;height:30px;border-radius:8px;background:var(--teal-tint);color:var(--teal);display:grid;place-items:center;font-family:var(--mono);font-size:.68rem;font-weight:600;flex-shrink:0}
+  .act{display:flex;flex-direction:column}
+  .actrow{display:flex;align-items:center;gap:14px;padding:14px 18px;font-size:.92rem}
+  .actrow+.actrow{border-top:1px dashed var(--line)}
+  .actrow .t{font-weight:600} .actrow .s{font-size:.82rem;color:var(--faint)}
+  .actrow .amt{margin-left:auto;font-family:var(--mono);font-size:.88rem}
+  .trust{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .trust-quote{font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:700;letter-spacing:-0.02em;line-height:1.3;max-width:26ch;text-wrap:balance}
+  .trust-quote em{font-style:normal;color:var(--primary)}
+  .trust-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,60px);align-items:center}
+  @media(max-width:860px){ .trust-grid{grid-template-columns:1fr} }
+  .insight{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-card);padding:22px;display:flex;flex-direction:column;gap:14px}
+  .insight .tag{align-self:flex-start;font-family:var(--mono);font-size:.7rem;color:var(--ochre);background:var(--ochre-tint);padding:4px 11px;border-radius:999px}
+  .insight p{font-size:.98rem} .insight p b{font-family:var(--mono);font-weight:600}
+  .insight-btns{display:flex;gap:10px}
+  .insight-btns .btn{padding:9px 18px;font-size:.88rem}
+  .flow{counter-reset:fstep;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+  .fstep{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 24px;background:var(--bg)}
+  .fstep+.fstep{border-top:1px solid var(--line)}
+  .fstep::before{counter-increment:fstep;content:counter(fstep,decimal-leading-zero);font-family:var(--mono);font-size:1rem;color:var(--primary);font-weight:600}
+  .fstep h3{font-size:1.02rem} .fstep p{font-size:.9rem;color:var(--muted)}
+  .fstep .fs-tag{font-family:var(--mono);font-size:.72rem;color:var(--faint);white-space:nowrap}
+  @media(max-width:640px){ .fstep{grid-template-columns:44px 1fr} .fstep .fs-tag{display:none} }
+  .profile{max-width:560px;margin:0 auto}
+  .profile-head{display:flex;gap:14px;align-items:center;padding:20px;border-bottom:1px solid var(--line)}
+  .profile-head .avatar{width:44px;height:44px;font-size:.9rem;border-radius:11px}
+  .profile-body{padding:20px;display:flex;flex-direction:column;gap:14px;font-size:.9rem}
+  .profile-body .k{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin-bottom:6px}
+  .tagrow{display:flex;flex-wrap:wrap;gap:8px}
+  .tagrow .chip{padding:5px 13px;font-size:.82rem}
+  .fit{display:flex;gap:10px;align-items:center}
+
+  /* ── signup dialog ─────────────────────── */
+  dialog#signup{
+    border:none;border-radius:20px;padding:0;max-width:520px;width:calc(100vw - 40px);
+    box-shadow:0 40px 100px -30px oklch(0.2 0.05 350/.5);
+    color:var(--ink);background:var(--bg);
+  }
+  dialog#signup::backdrop{background:oklch(0.2 0.03 350/.55);backdrop-filter:blur(3px)}
+  .su{padding:34px 36px 30px;display:flex;flex-direction:column;gap:20px}
+  .su-top{display:flex;align-items:center;gap:10px}
+  .su-top .word{font-weight:800;font-size:1.15rem;letter-spacing:-0.04em}
+  .su-close{margin-left:auto;color:var(--faint);font-size:1.3rem;line-height:1;padding:4px 8px;border-radius:8px}
+  .su-close:hover{color:var(--ink);background:var(--surface)}
+  .su-dots{display:flex;gap:6px}
+  .su-dots span{width:26px;height:4px;border-radius:2px;background:var(--line);transition:background .2s ease}
+  .su-dots span.on{background:var(--primary)}
+  .su h3{font-size:1.35rem;letter-spacing:-0.02em}
+  .su .sub{font-size:.94rem;color:var(--muted);margin-top:-12px}
+  .su label{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:600}
+  .su input[type=text],.su input[type=email],.su input[type=url]{
+    border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:12px 14px;font-size:1rem;background:var(--bg);
+  }
+  .su input:focus{outline:none;border-color:var(--primary)}
+  .su .err{font-size:.82rem;color:var(--danger);display:none}
+  .su .err.show{display:block}
+  .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .role-btn{border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:13px 14px;text-align:left;font-size:.92rem;font-weight:600;transition:border-color .15s ease,background .15s ease}
+  .role-btn .rs{display:block;font-size:.78rem;color:var(--faint);font-weight:400;margin-top:2px}
+  .role-btn[aria-pressed="true"]{border-color:var(--primary);background:var(--blush)}
+  .plan-compare{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;font-size:.92rem}
+  .plan-compare .ph{padding:10px 16px;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;background:var(--surface);color:var(--muted);border-bottom:1px solid var(--line)}
+  .plan-compare .ph.trial{color:var(--primary);border-top:1px solid var(--line)}
+  .plan-compare ul{list-style:none;padding:8px 16px 12px}
+  .plan-compare li{display:flex;gap:9px;padding:4px 0;align-items:baseline}
+  .plan-compare li::before{content:"✓";color:var(--teal);font-weight:700}
+  .plan-compare .trial-list li::before{content:"◈";color:var(--primary)}
+  .su-actions{display:flex;gap:12px;align-items:center}
+  .su .back{color:var(--faint);font-size:.9rem;font-weight:600;padding:10px 6px}
+  .su .back:hover{color:var(--ink)}
+  .su-success{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:10px 0 6px}
+  .su-success .coil-big{color:var(--primary)}
+  .su-success p{color:var(--muted);font-size:.95rem;max-width:36ch}
+
+  /* reveals */
+  html.anim [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+  html.anim [data-reveal].in{opacity:1;transform:none}
+  html.anim .hero [data-reveal]{transition-delay:var(--d,0s)}
+  @media(prefers-reduced-motion:reduce){
+    html.anim [data-reveal]{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+    .btn,.stage,.stage .tick{transition:none}
+  }
+  [hidden]{display:none !important}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="coil" viewBox="4 6 96 92">
+      <path d="M48 54 a7 7 0 0 0 14 0 a14 14 0 0 0 -28 0 a21 21 0 0 0 42 0 a28 28 0 0 0 -56 0 a35 35 0 0 0 70 0 a42 42 0 0 0 -21 -36" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#/" aria-label="Rollup home">
+      <svg width="30" height="30" style="color:var(--primary)" aria-hidden="true"><use href="#coil"/></svg>
+      <span class="word">rollup</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#platform" data-home-anchor>Platform</a>
+      <a href="#how" data-home-anchor>How it works</a>
+      <a href="#pricing" data-home-anchor>Pricing</a>
+      <a href="#/accountants" id="nav-acct">For accountants</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost btn-sm" href="#" onclick="return openSignup(event,'walk')">Book a walkthrough</a>
+      <button class="btn btn-primary btn-sm" onclick="openSignup(event)">Start free</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ HOME ══════════════ -->
+<main id="view-home">
+
+  <section class="hero dotgrid" aria-labelledby="h1-home">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-tagline" data-reveal style="--d:.05s">the financial &amp; compliance OS for franchise brands</p>
+        <h1 id="h1-home" class="hero-slogan" data-reveal style="--d:.12s">The <span class="rasp">money layer</span> for franchising.</h1>
+        <p class="lede" data-reveal style="--d:.22s">Royalties in. Reports out. Exit-ready, always. Rollup consolidates every unit, automates fee collection, and keeps a living data room ready for lenders, investors, and diligence.</p>
+        <div data-reveal style="--d:.32s">
+          <form class="capture" onsubmit="return captureStart(event,'brand')">
+            <input type="email" id="cap-email-home" placeholder="What's your work email?" aria-label="Work email" autocomplete="email">
+            <button class="btn btn-primary" type="submit">Start free →</button>
+          </form>
+          <p class="capture-err" id="cap-err-home">Enter a valid work email — or just hit Start free to look around.</p>
+        </div>
+        <p class="hero-note" data-reveal style="--d:.4s"><strong>Free to start</strong> · 30-day full trial · No card required · <a href="#" onclick="return openSignup(event,'walk')" style="color:var(--muted);font-weight:600">or book a walkthrough</a></p>
+      </div>
+
+      <div class="ledger" data-reveal style="--d:.25s" aria-label="Product preview: consolidated brand ledger">
+        <div class="ledger-head">
+          <div class="ledger-dot" aria-hidden="true">S</div>
+          <div><div class="t">Scoop Street Creamery</div><div class="s">42 units · 6 states</div></div>
+          <span class="ledger-sync">QuickBooks · synced 18s ago</span>
+        </div>
+        <div class="ledger-stats">
+          <div><div class="k">Revenue TTM</div><div class="v num" data-count="4.82" data-prefix="$" data-suffix="M">$4.82M</div></div>
+          <div><div class="k">Royalties collected</div><div class="v num" data-count="99.1" data-suffix="%">99.1%</div></div>
+          <div><div class="k">EBITDA</div><div class="v num" data-count="1.46" data-prefix="$" data-suffix="M">$1.46M</div></div>
+        </div>
+        <div class="ledger-rows">
+          <div class="lrow"><span class="city">Salt Lake City, UT</span><span class="rev num">$1.04M</span><span class="pill pill-ok">#1 · on track</span></div>
+          <div class="lrow"><span class="city">Charlotte, NC</span><span class="rev num">$0.91M</span><span class="pill pill-ok">#2 · on track</span></div>
+          <div class="lrow"><span class="city">Nashville, TN</span><span class="rev num">$0.87M</span><span class="pill pill-ok">#3 · on track</span></div>
+          <div class="lrow"><span class="city">Tampa, FL</span><span class="rev num">$0.58M</span><span class="pill pill-watch">#9 · watch</span></div>
+        </div>
+        <div class="ledger-run" id="royaltyRun" aria-label="June royalty run progress">
+          <span class="lbl">June royalty run</span>
+          <span class="stage" data-stage><span class="tick">✓</span>Calculate</span><span class="stage-sep">·</span>
+          <span class="stage" data-stage><span class="tick">✓</span>Invoice</span><span class="stage-sep">·</span>
+          <span class="stage" data-stage><span class="tick">✓</span>ACH</span><span class="stage-sep">·</span>
+          <span class="stage" data-stage><span class="tick">✓</span>Reconcile</span>
+        </div>
+        <div class="demo-tag">Illustrative demo data</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-label="The ledger, running — illustrative demo activity">
+    <div class="ticker-track" id="tickerTrack">
+      <span class="tl">the ledger, running · demo</span>
+      <span>royalties collected today <b>$84,210</b></span>
+      <span>invoices reconciled <b>1,204</b></span>
+      <span>reports drafted <b>96</b></span>
+      <span>brand submissions on time <b>18/18</b></span>
+      <span>ACH runs completed <b>42</b></span>
+      <span>data rooms updated <b>31</b></span>
+      <span class="tl">the ledger, running · demo</span>
+      <span>royalties collected today <b>$84,210</b></span>
+      <span>invoices reconciled <b>1,204</b></span>
+      <span>reports drafted <b>96</b></span>
+      <span>brand submissions on time <b>18/18</b></span>
+      <span>ACH runs completed <b>42</b></span>
+      <span>data rooms updated <b>31</b></span>
+    </div>
+  </div>
+
+  <section class="frag" aria-labelledby="h-frag">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <h2 id="h-frag">Franchise finance was not built to scale.</h2>
+        <p class="lede">It doesn't break because teams are careless. It breaks because the operating model is fragmented across brands, units, systems, owners, accountants, lenders, and investors.</p>
+      </div>
+      <div class="frag-stage" data-reveal>
+        <div class="chips" role="list" aria-label="Fragmented systems">
+          <span class="chip" role="listitem">QuickBooks per unit</span>
+          <span class="chip" role="listitem">POS reports</span>
+          <span class="chip" role="listitem">Bank accounts</span>
+          <span class="chip" role="listitem">Manual royalties</span>
+          <span class="chip" role="listitem">Spreadsheet reporting</span>
+          <span class="chip" role="listitem">Board decks</span>
+          <span class="chip" role="listitem">Data room requests</span>
+        </div>
+        <svg class="frag-arrow" width="46" height="24" viewBox="0 0 46 24" aria-hidden="true"><path d="M2 12h38m0 0l-8-8m8 8l-8 8" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="one-layer">
+          <div class="brand-line"><svg width="24" height="24" style="color:var(--primary-lift)" aria-hidden="true"><use href="#coil"/></svg>rollup</div>
+          <ul>
+            <li>Consolidated ledger <b class="st-ok">Synced</b></li>
+            <li>Royalty collection <b class="st-ok">Automated</b></li>
+            <li>Board reporting <b class="st-ok">Live</b></li>
+            <li>Data room <b class="st-ok">Ready</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="browser" data-reveal aria-label="The Rollup app — financials dashboard prototype">
+        <div class="browser-bar">
+          <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="url">app.rolluphq.com/scoop-street/financials</div>
+        </div>
+        <div class="app">
+          <nav class="app-side" aria-label="App navigation (prototype)">
+            <div class="as-org"><span class="ledger-dot">S</span>Scoop Street</div>
+            <a href="#" onclick="return false">Inbox</a>
+            <a href="#" onclick="return false">Tasks</a>
+            <div class="as-group">Money</div>
+            <a class="on" href="#" onclick="return false">Financials</a>
+            <a href="#" onclick="return false">Payments</a>
+            <a href="#" onclick="return false">Reports</a>
+            <a href="#" onclick="return false">Metrics</a>
+            <div class="as-group">Network</div>
+            <a href="#" onclick="return false">Units</a>
+            <a href="#" onclick="return false">Agreements</a>
+            <a href="#" onclick="return false">Closing portals</a>
+            <a href="#" onclick="return false">Onboarding portals</a>
+            <a href="#" onclick="return false">Vendors</a>
+            <div class="as-group">Workspace</div>
+            <a href="#" onclick="return false">Docs &amp; files</a>
+            <a href="#" onclick="return false">Integrations</a>
+            <a href="#" onclick="return false">Settings</a>
+          </nav>
+          <div class="app-main">
+            <div class="app-head">
+              <h3>Financials</h3>
+              <span class="crumb">Scoop Street Creamery · corporate · QuickBooks synced 18s ago · demo data</span>
+            </div>
+            <div class="stat-row">
+              <div class="stat"><div class="k">Total revenue <span class="mo">· June</span></div><div class="v num">$402,180</div><div class="d up">▲ 12.4% from last month</div></div>
+              <div class="stat"><div class="k">Total expenses <span class="mo">· June</span></div><div class="v num">$291,440</div><div class="d">▲ 7.8% from last month</div></div>
+              <div class="stat"><div class="k">Net income <span class="mo">· June</span></div><div class="v num">$110,740</div><div class="d up">▲ 8.6% from last month</div></div>
+            </div>
+            <div class="chart-row">
+              <div class="chartcard">
+                <div class="k">Revenue vs expenses</div>
+                <svg viewBox="0 0 320 150" role="img" aria-label="Bar chart of monthly revenue versus expenses, January through June">
+                  <line x1="14" y1="130" x2="306" y2="130" stroke="var(--line)" stroke-width="1"/>
+                  <g fill="var(--primary)">
+                    <rect x="22" y="56" width="15" height="74" rx="2.5"/><rect x="70" y="52" width="15" height="78" rx="2.5"/><rect x="118" y="46" width="15" height="84" rx="2.5"/><rect x="166" y="43" width="15" height="87" rx="2.5"/><rect x="214" y="37" width="15" height="93" rx="2.5"/><rect x="262" y="30" width="15" height="100" rx="2.5"/>
+                  </g>
+                  <g fill="oklch(0.86 0.006 255)">
+                    <rect x="39" y="72" width="15" height="58" rx="2.5"/><rect x="87" y="70" width="15" height="60" rx="2.5"/><rect x="135" y="68" width="15" height="62" rx="2.5"/><rect x="183" y="66" width="15" height="64" rx="2.5"/><rect x="231" y="63" width="15" height="67" rx="2.5"/><rect x="279" y="58" width="15" height="72" rx="2.5"/>
+                  </g>
+                  <g fill="var(--faint)" font-size="9" font-family="Spline Sans Mono, monospace">
+                    <text x="29" y="143">Jan</text><text x="77" y="143">Feb</text><text x="125" y="143">Mar</text><text x="173" y="143">Apr</text><text x="221" y="143">May</text><text x="269" y="143">Jun</text>
+                  </g>
+                </svg>
+                <div class="legend"><span><i style="background:var(--primary)"></i>Income</span><span><i style="background:oklch(0.86 0.006 255)"></i>Expenses</span></div>
+              </div>
+              <div class="chartcard">
+                <div class="k">Profit trend</div>
+                <svg viewBox="0 0 320 150" role="img" aria-label="Area chart of net income trending up from January to June">
+                  <line x1="14" y1="130" x2="306" y2="130" stroke="var(--line)" stroke-width="1"/>
+                  <path d="M22 96 L78 90 L134 77 L190 69 L246 60 L298 51 L298 130 L22 130 Z" fill="oklch(0.46 0.10 163/.14)"/>
+                  <path d="M22 96 L78 90 L134 77 L190 69 L246 60 L298 51" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="298" cy="51" r="4" fill="var(--primary)"/>
+                  <g fill="var(--faint)" font-size="9" font-family="Spline Sans Mono, monospace">
+                    <text x="16" y="143">Jan</text><text x="284" y="143">Jun</text>
+                  </g>
+                </svg>
+                <div class="legend"><span><i style="background:var(--primary)"></i>Net income</span></div>
+              </div>
+            </div>
+            <div class="exp-table">
+              <div class="k">Recent expenses</div>
+              <div class="exp-row"><span class="d">Jun 28</span><span class="desc">Sysco Foodservice — COGS · dairy</span><span class="amt">$8,412.60</span></div>
+              <div class="exp-row"><span class="d">Jun 27</span><span class="desc">Gusto — payroll run</span><span class="amt">$46,890.00</span></div>
+              <div class="exp-row"><span class="d">Jun 25</span><span class="desc">Salt Lake City lease — corporate HQ</span><span class="amt">$11,250.00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="h-how">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <h2 id="h-how">From fragmented operations to institutional finance.</h2>
+        <p class="lede">Six moves, in order. Each one compounds the last.</p>
+      </div>
+      <div class="steps" data-reveal role="tablist" aria-label="How it works — click a step to see the product view">
+        <div class="step sel" role="tab" tabindex="0" aria-selected="true" data-step="0"><span class="n">01</span><h3>Connect your corporate books</h3><p>Link HQ's books and bank accounts read-only, and set the standard chart of accounts for your franchise system. The brand's books stay the brand's.</p><span class="view-hint">view in product ↓</span></div>
+        <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="1"><span class="n">02</span><h3>See cash across every account</h3><p>Balances, inflows, payroll, and runway in one live view instead of five logins.</p><span class="view-hint">view in product ↓</span></div>
+        <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="2"><span class="n">03</span><h3>Automate fee collection</h3><p>Royalties compute from sales data, invoice automatically, collect by ACH, reconcile to the ledger.</p><span class="view-hint">view in product ↓</span></div>
+        <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="3"><span class="n">04</span><h3>Underwrite every unit</h3><p>The franchise system keeps its own books — each unit on your standard chart of accounts, pushing to their QuickBooks, NetSuite, or Sage — rolling up into system-wide consolidation and rankings.</p><span class="view-hint">view in product ↓</span></div>
+        <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="4"><span class="n">05</span><h3>Run the boardroom</h3><p>Live financial data becomes board-ready reporting — generated, narrated, and sent.</p><span class="view-hint">view in product ↓</span></div>
+        <div class="step" role="tab" tabindex="0" aria-selected="false" data-step="5"><span class="n">06</span><h3>Stay diligence-ready</h3><p>The financial and compliance story stays organized as you grow, not assembled in a scramble.</p><span class="view-hint">view in product ↓</span></div>
+      </div>
+
+      <div id="stepPanels">
+        <div class="step-panel" data-panel="0">
+          <div class="panel-frame">
+            <div class="browser-bar"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><div class="url">app.rolluphq.com/scoop-street/financials/consolidated</div></div>
+            <div class="panel-body">
+              <div class="mini-stats">
+                <div class="mini-stat"><div class="k">Revenue · TTM</div><div class="v num">$4.82M</div></div>
+                <div class="mini-stat"><div class="k">Gross profit</div><div class="v num">$2.79M</div></div>
+                <div class="mini-stat"><div class="k">Net income</div><div class="v num">$1.46M</div></div>
+              </div>
+              <div class="mock" style="box-shadow:none">
+                <table>
+                  <thead><tr><th>Entity</th><th class="r">Revenue</th><th class="r">EBITDA</th><th class="r">Books</th></tr></thead>
+                  <tbody>
+                    <tr><td>Corporate — HQ</td><td class="r num">$614K</td><td class="r num">$224K</td><td class="r"><span class="pill pill-ok">QuickBooks</span></td></tr>
+                    <tr><td>Franchise system — 42 units</td><td class="r num">$4.21M</td><td class="r num">$1.24M</td><td class="r"><span class="pill" style="background:var(--surface);color:var(--muted)">QBO · NetSuite · Sage</span></td></tr>
+                    <tr class="total"><td>Consolidated</td><td class="r num">$4.82M</td><td class="r num">$1.46M</td><td class="r num">—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="panel-note"><b>Two sets of books, one picture.</b> Corporate's ledger and the franchise system's ledgers stay separate — consolidated on your standard chart of accounts. Illustrative demo data.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-panel" data-panel="1" hidden>
+          <div class="panel-frame">
+            <div class="browser-bar"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><div class="url">app.rolluphq.com/scoop-street/banking</div></div>
+            <div class="panel-body">
+              <div class="mini-stats">
+                <div class="mini-stat"><div class="k">Total brand cash</div><div class="v num">$612,180</div></div>
+                <div class="mini-stat"><div class="k">Runway</div><div class="v num">8.4 mo</div></div>
+              </div>
+              <div class="mock" style="box-shadow:none">
+                <div class="calcrow"><span class="k">HQ operating ····4821</span><span class="num">$412,600</span></div>
+                <div class="calcrow"><span class="k">Payroll ····1198</span><span class="num">$86,300</span></div>
+                <div class="calcrow"><span class="k">Marketing fund ····3377</span><span class="num">$64,900</span></div>
+                <div class="calcrow sum"><span class="k">Royalty clearing ····9052</span><span class="num">$48,380</span></div>
+              </div>
+              <p class="panel-note"><b>Brand accounts only.</b> These are HQ's balances — unit accounts belong to their owners and are never pooled here. Illustrative demo data.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-panel" data-panel="2" hidden>
+          <div class="panel-frame">
+            <div class="browser-bar"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><div class="url">app.rolluphq.com/scoop-street/payments/royalty-run</div></div>
+            <div class="panel-body">
+              <div class="mini-stats">
+                <div class="mini-stat"><div class="k">June collected</div><div class="v num">$84,210</div></div>
+                <div class="mini-stat"><div class="k">Collection rate</div><div class="v num">99.1%</div></div>
+              </div>
+              <div class="mock" style="box-shadow:none">
+                <table>
+                  <thead><tr><th>Unit</th><th class="r">Royalty + fees</th><th class="r">Status</th></tr></thead>
+                  <tbody>
+                    <tr><td>Salt Lake City, UT</td><td class="r num">$9,412</td><td class="r"><span class="pill pill-ok">Deposited · reconciled</span></td></tr>
+                    <tr><td>Charlotte, NC</td><td class="r num">$8,730</td><td class="r"><span class="pill pill-ok">ACH in transit</span></td></tr>
+                    <tr><td>Nashville, TN</td><td class="r num">$8,104</td><td class="r"><span class="pill" style="background:var(--blush);color:var(--primary)">Invoice sent</span></td></tr>
+                    <tr><td>Tampa, FL</td><td class="r num">$5,214</td><td class="r"><span class="pill pill-watch">Calculated</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="panel-note"><b>Calculate → invoice → ACH → reconcile.</b> Computed from connected sales data, reconciled to the ledger on deposit. Illustrative demo data.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-panel" data-panel="3" hidden>
+          <div class="panel-frame">
+            <div class="browser-bar"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><div class="url">app.rolluphq.com/scoop-street/financials/submissions</div></div>
+            <div class="panel-body">
+              <div class="mini-stats">
+                <div class="mini-stat"><div class="k">Compliance rate</div><div class="v num">93% <span class="up">▲</span></div></div>
+                <div class="mini-stat"><div class="k">QBO connected</div><div class="v num">34/42</div></div>
+                <div class="mini-stat warn"><div class="k">Requested</div><div class="v num">5</div></div>
+                <div class="mini-stat bad"><div class="k">Past due</div><div class="v num">3</div></div>
+              </div>
+              <div class="hm" role="img" aria-label="Submission status by location and month: most complete, Tampa past due in June, Boise never set up">
+                <span></span><span class="hm-mo">Jan</span><span class="hm-mo">Feb</span><span class="hm-mo">Mar</span><span class="hm-mo">Apr</span><span class="hm-mo">May</span><span class="hm-mo">Jun</span>
+                <span class="hm-lab">Salt Lake City</span><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i>
+                <span class="hm-lab">Charlotte</span><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="req"></i>
+                <span class="hm-lab">Tampa</span><i class="ok"></i><i class="ok"></i><i class="req"></i><i class="ok"></i><i class="due"></i><i class="due"></i>
+                <span class="hm-lab">Boise</span><i class="ns"></i><i class="ns"></i><i class="ns"></i><i class="ns"></i><i class="req"></i><i class="req"></i>
+              </div>
+              <div class="legend"><span><i style="background:oklch(0.62 0.13 155)"></i>Complete</span><span><i style="background:oklch(0.80 0.13 85)"></i>Requested</span><span><i style="background:oklch(0.60 0.19 25)"></i>Past due</span><span><i style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)"></i>Not sent</span></div>
+              <p class="panel-note"><b>Who's missing, at a glance.</b> Tampa's June P&amp;L is past due (reminder sent automatically); Boise hasn't been set up yet. Illustrative demo data.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-panel" data-panel="4" hidden>
+          <div class="panel-frame">
+            <div class="browser-bar"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><div class="url">app.rolluphq.com/scoop-street/reports/qbr-q2</div></div>
+            <div class="panel-body">
+              <div class="gen-grid">
+                <div class="gen-src">
+                  <span class="live-tag"><span class="live-dot"></span>generating from the live ledger</span>
+                  <div class="gen-step" data-gen><span class="tick">✓</span>Reading QuickBooks…</div>
+                  <div class="gen-step" data-gen><span class="tick">✓</span>Analyzing trends…</div>
+                  <div class="gen-step" data-gen><span class="tick">✓</span>Comparing previous quarter…</div>
+                  <div class="gen-step" data-gen><span class="tick">✓</span>Building charts…</div>
+                  <div class="gen-step" data-gen><span class="tick">✓</span>Writing executive summary…</div>
+                  <div class="gen-chips">
+                    <span>$4.82M revenue TTM</span><span>99.1% royalties collected</span><span>8/9 units on track</span><span>30.3% avg 4-wall</span>
+                  </div>
+                </div>
+                <div class="gen-doc" id="genDoc">
+                  <span class="doc-tag">Quarterly Business Review · Q2 · from live data</span>
+                  <h4>The quarter, in focus.</h4>
+                  <p class="sum">System-wide sales grew 12.4% over Q1 to $4.82M TTM, led by Salt Lake City, Charlotte, and Nashville. Royalty collection reached 99.1% across the system with zero underreporting. Average 4-wall margin improved to 30.3%; Tampa flagged for labor coaching with a 60-day plan.</p>
+                  <div class="doc-stats">
+                    <span><b class="num">$4.82M</b>Revenue TTM</span>
+                    <span><b class="num">$1.46M</b>EBITDA</span>
+                    <span><b class="num">8/9</b>Units on track</span>
+                  </div>
+                  <div class="gen-foot">
+                    <span class="pill pill-ok">Draft ready</span>
+                    <button class="btn btn-primary btn-sm" onclick="return false">Send to leadership &amp; board →</button>
+                    <span class="pill" style="background:var(--surface);color:var(--muted)">Opened by 6 of 7 last quarter</span>
+                  </div>
+                </div>
+              </div>
+              <p class="panel-note">Every number in the draft traces back to the connected books — nothing is typed in. Illustrative demo data.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-panel" data-panel="5" hidden>
+          <div class="panel-frame">
+            <div class="browser-bar"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><div class="url">app.rolluphq.com/scoop-street/data-room</div></div>
+            <div class="panel-body">
+              <div class="gen-grid">
+                <div class="gen-src">
+                  <span class="live-tag"><span class="live-dot"></span>filing itself from the system</span>
+                  <div class="feed-row"><span class="t">2m ago</span><span class="what">June P&amp;L reconciled</span><span class="dest">Financial statements</span></div>
+                  <div class="feed-row"><span class="t">1h ago</span><span class="what">Unit 43 lease executed &amp; e-signed</span><span class="dest">Lease documents</span></div>
+                  <div class="feed-row"><span class="t">Tue</span><span class="what">FDD amendment filed</span><span class="dest">FDD</span></div>
+                  <div class="feed-row"><span class="t">Tue</span><span class="what">June royalty run receipts</span><span class="dest">Payments</span></div>
+                  <div class="feed-row"><span class="t">Mon</span><span class="what">COI renewed — 3 units</span><span class="dest">Insurance</span></div>
+                  <div class="gen-chips"><span>142 documents</span><span>31 reconciled months</span><span>updated in real time</span></div>
+                </div>
+                <div class="gen-doc">
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <span class="doc-tag">Exit-ready data room</span>
+                    <span class="pill pill-ok" style="margin-left:auto">94/100 readiness</span>
+                  </div>
+                  <div>
+                    <div class="room-row"><span class="nm">FDD &amp; amendments</span><span class="st">Current</span></div>
+                    <div class="room-row"><span class="nm">Franchise agreements</span><span class="st">42/42 filed</span></div>
+                    <div class="room-row"><span class="nm">Lease documents</span><span class="st warn">41/42 · 1 pending</span></div>
+                    <div class="room-row"><span class="nm">Financial statements</span><span class="st">31 months reconciled</span></div>
+                    <div class="room-row"><span class="nm">Insurance &amp; compliance</span><span class="st">Organized</span></div>
+                  </div>
+                  <div class="gen-foot" style="border-top:1px solid var(--line)">
+                    <div class="share-chips">
+                      <span><b>Lender view</b><span class="mono">shared · live link</span></span>
+                      <span><b>Auditor view</b><span class="mono">expires Sep 1</span></span>
+                      <span><b>Renewal packet</b><span class="mono">draft</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="panel-note"><b>Renewals, audits, and exits are one link.</b> The same room, scoped per audience — no scramble, no re-assembly. Illustrative demo data.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="layers" aria-labelledby="h-layers" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head centered" data-reveal>
+        <h2 id="h-layers">Not another dashboard. The work, done.</h2>
+        <p class="lede">Copilot software sells you a tool — you still do the work. Rollup is built as an autopilot: agents do the work, portals connect the people, and the intelligence compounds.</p>
+      </div>
+      <div class="layers">
+        <div class="layer layer-1" data-reveal>
+          <span class="ln">Layer 1</span>
+          <div>
+            <h3>AI workflow agents — the financial &amp; compliance engine</h3>
+            <p>Agents that execute, not track: the financial agent categorizes, reconciles, and reports; the compliance agent watches FDD obligations and deadlines and flags issues before they cost you.</p>
+            <div class="l-tags"><span>Financial agent</span><span>Compliance agent</span><span>Onboarding agent</span><span>Coaching agent</span></div>
+          </div>
+        </div>
+        <div class="layer layer-2" data-reveal>
+          <span class="ln">Layer 2</span>
+          <div>
+            <h3>Connected stakeholder workflows</h3>
+            <p>Franchise finance is a network, not a department. Portals connect franchisor, franchisee, accountant, broker, and lender around the same reconciled record — from first deal to daily operations.</p>
+            <div class="l-tags"><span>Closing portals</span><span>Onboarding portals</span><span>Brand command center</span><span>Marketplace</span></div>
+          </div>
+        </div>
+        <div class="layer layer-3" data-reveal>
+          <span class="ln">Layer 3</span>
+          <div>
+            <h3>Intelligence &amp; embedded finance<span class="soon-flag">the road ahead</span></h3>
+            <p>Every reconciled month makes the system smarter: unit benchmarking against system averages, predictive risk scoring, and lending pre-qualified from real platform data.</p>
+            <div class="l-tags"><span>Benchmarking</span><span>Predictive analytics</span><span>Embedded lending</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="platform" aria-labelledby="h-plat" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <h2 id="h-plat">The workflows a CFO actually cares about.</h2>
+        <p class="lede">Layer 1, in production today — the financial engine that earns its place before anything else does.</p>
+      </div>
+
+      <div class="bento" data-reveal>
+        <div class="b-cell wide">
+          <div class="b-head">
+            <h3>One financial view across every unit</h3>
+            <p>Every unit's books roll up into one brand-level picture — revenue, EBITDA, ranking, variance. Reconciled to QuickBooks and ready before anyone asks.</p>
+          </div>
+          <div class="b-body">
+            <div class="mock">
+              <div class="mock-bar">Consolidated P&amp;L <span class="mono">Scoop Street · TTM · demo</span></div>
+              <table>
+                <thead><tr><th>Unit</th><th class="r">Revenue</th><th class="r">4-wall</th><th class="r">Rank</th></tr></thead>
+                <tbody>
+                  <tr><td>Salt Lake City, UT</td><td class="r num">$1.04M</td><td class="r num" style="color:var(--teal)">22.4%</td><td class="r num">#1</td></tr>
+                  <tr><td>Charlotte, NC</td><td class="r num">$0.91M</td><td class="r num" style="color:var(--teal)">19.1%</td><td class="r num">#2</td></tr>
+                  <tr><td>Tampa, FL</td><td class="r num">$0.58M</td><td class="r num" style="color:var(--ochre)">5.1%</td><td class="r num">#9</td></tr>
+                  <tr class="total"><td>System-wide</td><td class="r num">$4.82M</td><td class="r num">30.3%</td><td class="r num">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-cell narrow">
+          <div class="b-head">
+            <h3>Never chase royalties again</h3>
+            <p>Fees compute from sales data, invoice automatically, collect by ACH, and reconcile to the ledger.</p>
+          </div>
+          <div class="b-body">
+            <div class="mock">
+              <div class="calcrow"><span class="k">Gross sales</span><span class="num">$100,000</span></div>
+              <div class="calcrow"><span class="k">Royalty<span class="pct">6%</span></span><span class="num">$6,000</span></div>
+              <div class="calcrow"><span class="k">Marketing<span class="pct">2%</span></span><span class="num">$2,000</span></div>
+              <div class="calcrow sum"><span class="k">Collected by ACH</span><span class="num">$9,000</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-cell">
+          <div class="b-head">
+            <h3>Board-ready reporting in minutes</h3>
+            <p>Live financial data becomes executive-ready reporting — generated, narrated, sent. Every operator gets their own coaching report.</p>
+          </div>
+          <div class="b-body">
+            <div class="mock">
+              <div class="mock-bar">Quarterly Business Review <span class="mono">Q2 · demo</span></div>
+              <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:.9rem">
+                <p style="color:var(--muted);font-size:.88rem">System-wide sales grew 12.4% over Q1. Royalty collection reached 99.1% with zero underreporting.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <span class="pill pill-ok">Draft ready</span>
+                  <span class="pill" style="background:var(--blush);color:var(--primary)">Sent to board</span>
+                  <span class="pill" style="background:var(--surface);color:var(--muted)">Opened by 6 of 7</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-cell">
+          <div class="b-head"><span class="soon">rolling out</span>
+            <h3>Cash command center</h3>
+            <p>Balances, inflows, payroll, and runway across every account — calculated automatically.</p>
+          </div>
+          <div class="b-body">
+            <div class="mock">
+              <div class="calcrow"><span class="k">Cash on hand</span><span class="num">$612K</span></div>
+              <div class="calcrow"><span class="k">Payroll · Jun 6</span><span class="num" style="color:var(--ochre)">−$148K</span></div>
+              <div class="calcrow sum"><span class="k">Runway</span><span class="num">8.4 mo</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-cell narrow">
+          <div class="b-head">
+            <h3>Agreements, natively e-signed</h3>
+            <p>Franchise agreements and amendments signed in the same system that files them — no DocuSign round-trips.</p>
+          </div>
+          <div class="b-body">
+            <div class="mock">
+              <div class="calcrow"><span class="k">Unit 43 · franchise agreement</span><span class="pill pill-ok">Signed</span></div>
+              <div class="calcrow sum"><span class="k">Filed to data room</span><span class="num">Jul 2</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-cell wide">
+          <div class="b-head"><span class="soon">rolling out</span>
+            <h3>Unit economics &amp; scorecards</h3>
+            <p>Financial and operating data become unit-level scorecards — ranking, break-even, margin, and a coaching note operators can act on.</p>
+          </div>
+          <div class="b-body">
+            <div class="mock">
+              <table>
+                <thead><tr><th>Unit</th><th class="r">4-wall</th><th class="r">Labor</th><th class="r">Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Salt Lake City, UT</td><td class="r num">22.4%</td><td class="r num">26.1%</td><td class="r"><span class="pill pill-ok">#1 · on track</span></td></tr>
+                  <tr><td>Tampa, FL</td><td class="r num">5.1%</td><td class="r num">34.2%</td><td class="r"><span class="pill pill-watch">coaching queued</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="boardroom glow-emerald grain" aria-labelledby="h-board">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <h2 id="h-board">Stay ready before diligence starts.</h2>
+        <p class="lede">Instead of scrambling before a raise, sale, or lender request, Rollup keeps the financial and compliance story organized — and scored — as the brand grows.</p>
+      </div>
+      <div class="board-grid">
+        <div data-reveal>
+          <div class="dr-score">
+            <div class="ring" aria-hidden="true">
+              <svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--dark-line)" stroke-width="6"/><circle id="ringArc" cx="37" cy="37" r="31" fill="none" stroke="oklch(0.80 0.12 165)" stroke-width="6" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8"/></svg>
+              <span class="val num">94</span>
+            </div>
+            <div>
+              <div style="font-weight:700">Data room readiness</div>
+              <div style="font-size:.85rem;color:var(--muted-on-dark)">Investor-ready · lender-ready · demo</div>
+            </div>
+          </div>
+          <ul class="dr-list">
+            <li>FDD <span class="st">Current</span></li>
+            <li>Franchise agreements <span class="st">Filed</span></li>
+            <li>Financial statements <span class="st">Reconciled</span></li>
+            <li>Unit performance <span class="st">Current</span></li>
+            <li>Board &amp; lender package <span class="st">Ready</span></li>
+          </ul>
+        </div>
+        <div data-reveal>
+          <div class="report">
+            <div class="report-head"><span class="t">Living data room</span><span class="badge">updates itself</span></div>
+            <div class="report-body">
+              <p class="headline">The folder banks, investors, and buyers ask for — built while you operate.</p>
+              <p>Every royalty run, every reconciled month, every board report files itself into the record a buyer will one day read. You never assemble it. It's already there.</p>
+              <div class="report-stats">
+                <div><div class="k">Documents</div><div class="v">142</div></div>
+                <div><div class="k">Reconciled months</div><div class="v">31</div></div>
+                <div><div class="k">Shared links</div><div class="v">3</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="valuation">
+            <span class="big num" aria-label="Estimated valuation hidden until signup">$••M</span>
+            <p>Rollup tracks what your brand could be worth as you operate — think Zestimate, for your business. Answer a few questions and your estimate unlocks when you create a workspace.</p>
+            <button class="btn btn-ondark btn-sm" onclick="openSignup(event)">Get a ballpark →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" aria-labelledby="h-price">
+    <div class="wrap">
+      <div class="sec-head centered" data-reveal>
+        <h2 id="h-price">Start free. Upgrade when it proves itself.</h2>
+        <p class="lede">Connect your corporate books, collect payments, and run per-unit financials free — forever. Consolidation, reporting, and the data room unlock in a 30-day full trial.</p>
+      </div>
+      <div class="doors" data-reveal>
+        <div class="door">
+          <div><div class="tier">Free</div><div class="price"><b>$0</b> · forever</div></div>
+          <ul>
+            <li>Claim your brand profile</li>
+            <li>Connect your corporate books, read-only</li>
+            <li>Collect royalty &amp; fee payments by ACH</li>
+            <li>Per-unit financials</li>
+            <li>Invite monthly submissions from every unit</li>
+            <li class="lock">Consolidation, reports &amp; data room stay locked</li>
+          </ul>
+          <p class="who">For brands that want the money moving first.</p>
+          <button class="btn btn-ghost" onclick="openSignup(event)">Start free</button>
+        </div>
+        <div class="door featured">
+          <span class="flag">30-day full trial</span>
+          <div><div class="tier">Scale</div><div class="price"><b>$299</b> /brand/mo · after trial</div></div>
+          <ul>
+            <li>Everything in Free</li>
+            <li>10 connected units included, then $15/unit/mo</li>
+            <li>System-wide consolidation &amp; rankings</li>
+            <li>AI report builder — QBRs, board &amp; lender packs</li>
+            <li>Living data room with readiness score</li>
+            <li>Valuation tracking</li>
+          </ul>
+          <p class="who">Full product for 30 days, no card required. Keep what you build either way.</p>
+          <button class="btn btn-primary" onclick="openSignup(event)">Start the trial →</button>
+        </div>
+        <div class="door services">
+          <span class="svc-tag">by CoverPanda Services</span>
+          <div><div class="tier">Done for you</div><div class="price"><b>Flat</b> · monthly, per engagement</div></div>
+          <ul>
+            <li>A franchise accounting team runs Rollup for you</li>
+            <li>Monthly close, reconciliation &amp; brand reporting</li>
+            <li>Royalty collection managed end-to-end</li>
+            <li>Rollup software included free</li>
+          </ul>
+          <p class="who">CoverPanda Services is an independent accounting practice built on Rollup — a separate company from the software.</p>
+          <a class="btn btn-ghost" href="#" onclick="return openSignup(event,'walk')">Talk to Services</a>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:26px;font-size:.92rem;color:var(--faint)" data-reveal>PE-backed portfolio or multi-brand platform? <a href="#" onclick="return openSignup(event,'walk')" style="color:var(--primary);font-weight:600;text-decoration:none">Talk to us about enterprise →</a></p>
+    </div>
+  </section>
+
+  <section class="twoco" aria-labelledby="h-twoco">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <h2 id="h-twoco">Two companies. One system.</h2>
+        <p class="lede">Software you run yourself, or a team that runs it for you — the ledger underneath is the same.</p>
+      </div>
+      <div class="twoco-grid" data-reveal>
+        <div class="co">
+          <div class="co-name"><svg width="24" height="24" style="color:var(--primary)" aria-hidden="true"><use href="#coil"/></svg>rollup</div>
+          <span class="role">the platform</span>
+          <p>The self-serve financial &amp; compliance operating system. Your team connects the accounts, runs the royalty engine, and owns the workflow — with AI agents doing the heavy lifting. Free to start, trial to scale.</p>
+          <a href="#" onclick="return openSignup(event)">Start free →</a>
+        </div>
+        <div class="co">
+          <div class="co-name">CoverPanda Services</div>
+          <span class="role">the team</span>
+          <p>The AI-powered agency: human advisors delivering outsourced CFO, controller, and bookkeeping work — running on Rollup. Your books, handled by people who live in this system all day.</p>
+          <a href="#" onclick="return openSignup(event,'walk')">Talk to the team →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final glow-emerald grain" aria-labelledby="h-final">
+    <div class="wrap final-in">
+      <svg width="52" height="52" style="color:#fff" data-reveal aria-hidden="true"><use href="#coil"/></svg>
+      <h2 id="h-final" data-reveal>Get exit-ready early.<br>Stay exit-ready as you scale.</h2>
+      <div class="hero-ctas" data-reveal style="justify-content:center">
+        <button class="btn btn-onlight" onclick="openSignup(event)">Start free →</button>
+      </div>
+      <p class="sub" data-reveal>Built for growth-stage franchisors, franchise CFOs, multi-unit operators, and PE-backed brands.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ══════════════ ACCOUNTANTS ══════════════ -->
+<main id="view-accountants" hidden>
+
+  <section class="hero dotgrid" aria-labelledby="h1-acct">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-tagline" data-reveal>rollup for franchise accountants &amp; bookkeepers</p>
+        <h1 id="h1-acct" data-reveal>Every franchise client. <span class="rasp">One dashboard.</span> No new logins.</h1>
+        <p class="lede" data-reveal>Connect the tools your firm already runs on. Rollup centralizes franchisee intake, proposals, payments, QuickBooks-connected reporting, recurring workflows, and franchise-brand submissions — so your team serves more clients without adding manual work.</p>
+        <div data-reveal>
+          <form class="capture" onsubmit="return captureStart(event,'accountant')">
+            <input type="email" id="cap-email-acct" placeholder="What's your work email?" aria-label="Work email" autocomplete="email">
+            <button class="btn btn-primary" type="submit">Start free →</button>
+          </form>
+          <p class="capture-err" id="cap-err-acct">Enter a valid work email — or just hit Start free to look around.</p>
+        </div>
+        <p class="hero-note" data-reveal>First 3 clients free · Sits on top of QuickBooks and your practice-management stack — <strong>it doesn't replace them.</strong></p>
+      </div>
+
+      <div class="ledger" data-reveal aria-label="Product preview: firm console">
+        <div class="ledger-head">
+          <div class="ledger-dot">M</div>
+          <div><div class="t">Meridian Franchise Advisors</div><div class="s">37 clients · 9 brands</div></div>
+          <span class="ledger-sync">Synced</span>
+        </div>
+        <div class="mock-bar" style="border-bottom:1px solid var(--line)">Due this week <span class="mono">6 clients need action</span></div>
+        <div class="ledger-rows">
+          <div class="lrow"><span class="avatar">CR</span><span class="city">Crenshaw Sweets<br><span style="font-weight:400;font-size:.8rem;color:var(--faint)">Crumbl · Monthly P&amp;L · due Jul 5</span></span><span class="pill pill-ok">Ready to submit</span></div>
+          <div class="lrow"><span class="avatar">SP</span><span class="city">Summit Plate Group<br><span style="font-weight:400;font-size:.8rem;color:var(--faint)">Sizzling Platter · Royalty report</span></span><span class="pill" style="background:var(--blush);color:var(--primary)">In your review</span></div>
+          <div class="lrow"><span class="avatar">HV</span><span class="city">Harbor View Foods<br><span style="font-weight:400;font-size:.8rem;color:var(--faint)">The Human Bean · bank statement</span></span><span class="pill pill-watch">Awaiting docs</span></div>
+          <div class="lrow"><span class="avatar">RM</span><span class="city">Riverbend Mgmt Co.<br><span style="font-weight:400;font-size:.8rem;color:var(--faint)">Mathnasium · Monthly close</span></span><span class="pill pill-ok">Ready to submit</span></div>
+        </div>
+        <div class="demo-tag">Illustrative demo data</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frag" aria-labelledby="h-stack">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <h2 id="h-stack">The layer above the stack you already run.</h2>
+        <p class="lede">No data re-entry. No rip-and-replace. Rollup orchestrates the stack — it doesn't replace it.</p>
+      </div>
+      <div class="frag-stage" data-reveal>
+        <div class="chips" role="list" aria-label="Your existing stack">
+          <span class="chip" role="listitem">QuickBooks ledger</span>
+          <span class="chip" role="listitem">Practice management</span>
+          <span class="chip" role="listitem">Bank &amp; ACH</span>
+          <span class="chip" role="listitem">Franchise brand reporting</span>
+        </div>
+        <svg class="frag-arrow" width="46" height="24" viewBox="0 0 46 24" aria-hidden="true"><path d="M2 12h38m0 0l-8-8m8 8l-8 8" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="one-layer">
+          <div class="brand-line"><svg width="24" height="24" style="color:var(--primary-lift)" aria-hidden="true"><use href="#coil"/></svg>rollup</div>
+          <ul>
+            <li>Client intake → active <b class="st-ok">One flow</b></li>
+            <li>Every brand's rules <b class="st-ok">Mapped once</b></li>
+            <li>Proposals &amp; payments <b class="st-ok">Collected</b></li>
+            <li>Brand submissions <b class="st-ok">On time</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rules">
+    <div class="wrap">
+      <div class="feature" style="border-top:none">
+        <div class="f-copy" data-reveal>
+          <span class="f-kicker">brand workflows</span>
+          <h3 style="font-size:1.6rem">Every brand's rules, handled for you.</h3>
+          <p id="h-rules">Each client serves a different franchise brand — different deadlines, chart-of-account rules, payment requirements, submission workflows. Rollup turns those requirements into repeatable workflows your team runs without rebuilding the process every month.</p>
+          <ul class="f-points">
+            <li>Brand-specific workflows mapped per client, once</li>
+            <li>FDD &amp; reporting deadlines tracked automatically</li>
+            <li>One queue showing what's due today</li>
+          </ul>
+        </div>
+        <div class="f-mock mock queue" data-reveal>
+          <div class="mock-bar">Brand submission queue <span class="mono">July · 9 brands · demo</span></div>
+          <table>
+            <thead><tr><th>Client &amp; brand</th><th>Deadline</th><th class="r">Action</th></tr></thead>
+            <tbody>
+              <tr><td><span class="bname">Crenshaw Sweets</span><br><span class="brandtag">Crumbl</span></td><td class="num">Jul 5 · in 3 days</td><td class="r"><span class="pill pill-ok">Submit</span></td></tr>
+              <tr><td><span class="bname">Summit Plate</span><br><span class="brandtag">Sizzling Platter</span></td><td class="num">Jul 10 · royalty report</td><td class="r"><span class="pill" style="background:var(--blush);color:var(--primary)">Review</span></td></tr>
+              <tr><td><span class="bname">Riverbend Mgmt</span><br><span class="brandtag">Mathnasium</span></td><td class="num">Jul 12 · monthly close</td><td class="r"><span class="pill pill-ok">Submit</span></td></tr>
+              <tr><td><span class="bname">Harbor View Foods</span><br><span class="brandtag">The Human Bean</span></td><td class="num">Jul 15 · awaiting docs</td><td class="r"><span class="pill pill-watch">Request</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div class="f-copy" data-reveal>
+          <span class="f-kicker">proposal to payment</span>
+          <h3 style="font-size:1.6rem">Proposals, invoices, and payments — without the extra steps.</h3>
+          <p>Send a proposal, get it e-signed, invoice the client, and collect by ACH in one flow. Payment history, recurring work, and next steps live in the same place as the financial workflow.</p>
+          <ul class="f-points">
+            <li>Proposal-to-payment in one place</li>
+            <li>Recurring engagements auto-bill on schedule</li>
+            <li>0% card fees on ACH</li>
+          </ul>
+        </div>
+        <div class="f-mock mock" data-reveal>
+          <div class="mock-bar">Crenshaw Sweets · activity <span class="mono">client since Mar · demo</span></div>
+          <div class="act">
+            <div class="actrow"><span class="avatar">✓</span><span><span class="t">Proposal sent → signed</span><br><span class="s">Monthly bookkeeping + Crumbl reporting</span></span><span class="amt">$1,450/mo</span></div>
+            <div class="actrow"><span class="avatar" style="background:var(--teal-tint)">$</span><span><span class="t">Invoice #0421 · paid</span><br><span class="s">Paid via ACH · Jul 1 · 0% card fees</span></span><span class="amt">$1,450</span></div>
+            <div class="actrow"><span class="avatar" style="background:var(--blush);color:var(--primary)">↻</span><span><span class="t">Recurring engagement · active</span><br><span class="s">Auto-bills the 1st · next: Aug 1</span></span><span class="amt"><span class="pill pill-ok">On track</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="trust" aria-labelledby="h-trust">
+    <div class="wrap trust-grid">
+      <div data-reveal>
+        <p class="trust-quote" id="h-trust">Automation supports the accountant — <em>it never sends on your behalf.</em> You approve everything.</p>
+        <p class="lede" style="margin-top:18px;font-size:1.02rem">Financials pull straight from QuickBooks. Nothing reaches a client or a brand until an accountant reviews and signs off. Every submission carries a full audit trail your firm and the franchisor can both see.</p>
+      </div>
+      <div class="insight" data-reveal>
+        <span class="tag">AI insight · flagged for your review</span>
+        <p>Food cost ran <b>+4.1%</b> vs. the Crumbl benchmark — flag for the operator?</p>
+        <p style="font-size:.86rem;color:var(--faint)">Rollup drafts the insight; you decide what's true. Add or edit every note before it reaches a client or a brand.</p>
+        <div class="insight-btns">
+          <button class="btn btn-primary">Accept &amp; edit</button>
+          <button class="btn btn-ghost">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-flow">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <h2 id="h-flow">From first lead to franchise-brand submission — one workflow.</h2>
+        <p class="lede">Six connected steps, one system of record. No re-keying, no dropped handoffs.</p>
+      </div>
+      <div class="flow" data-reveal>
+        <div class="fstep"><div><h3>Lead intake</h3><p>A new franchisee arrives with brand, unit count, and systems captured from day one.</p></div><span class="fs-tag">brand context</span></div>
+        <div class="fstep"><div><h3>Proposal &amp; service agreement</h3><p>Branded proposal, e-signed, lead converts without switching tools.</p></div><span class="fs-tag">e-sign</span></div>
+        <div class="fstep"><div><h3>Client setup &amp; QuickBooks connection</h3><p>Connect the ledger and map the client to their brand's chart-of-accounts — configured once.</p></div><span class="fs-tag">mapped once</span></div>
+        <div class="fstep"><div><h3>Recurring bookkeeping &amp; payments</h3><p>Work runs on schedule, payments collect automatically, engagement health stays visible.</p></div><span class="fs-tag">auto-bill</span></div>
+        <div class="fstep"><div><h3>Monthly reporting &amp; accountant review</h3><p>Financials become a brand-ready report with drafted insights — nothing sends until you sign off.</p></div><span class="fs-tag">you approve</span></div>
+        <div class="fstep"><div><h3>Franchise-brand submission &amp; insights</h3><p>Delivered to the franchisor in the brand's format, on time — with an audit trail.</p></div><span class="fs-tag">on time</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0" aria-labelledby="h-mkt">
+    <div class="wrap">
+      <div class="sec-head centered" data-reveal>
+        <h2 id="h-mkt">A marketplace profile your firm is proud of.</h2>
+        <p class="lede">Your franchise expertise becomes discoverable to brands and franchisees looking for accounting support. Build a profile once — receive qualified introductions, not cold leads.</p>
+      </div>
+      <div class="mock profile" data-reveal>
+        <div class="profile-head">
+          <span class="avatar">M</span>
+          <div><div style="font-weight:700">Meridian Franchise Advisors</div><div style="font-size:.82rem;color:var(--faint)">Franchise accounting &amp; bookkeeping · Austin, TX</div></div>
+          <span class="pill pill-ok" style="margin-left:auto">Capacity open</span>
+        </div>
+        <div class="profile-body">
+          <div><div class="k">Supported brands</div><div class="tagrow"><span class="chip">Crumbl</span><span class="chip">Sizzling Platter</span><span class="chip">Mathnasium</span><span class="chip">The Human Bean</span><span class="chip">+5</span></div></div>
+          <div><div class="k">Connected systems</div><div class="tagrow"><span class="chip">QuickBooks</span><span class="chip">Practice mgmt</span><span class="chip">Bank &amp; ACH</span><span class="chip">Rollup reporting</span></div></div>
+          <div class="fit"><span class="pill pill-ok">Strong fit</span><button class="btn btn-primary btn-sm" style="margin-left:auto">Request an introduction</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="firm-pricing" class="frag" aria-labelledby="h-fprice">
+    <div class="wrap">
+      <div class="sec-head centered" data-reveal>
+        <h2 id="h-fprice">Priced the way your firm bills — per client, monthly.</h2>
+        <p class="lede">Start free with your first three clients. When it sticks, Rollup costs about 2–3% of a typical franchise engagement — priced to disappear into your fixed fee.</p>
+      </div>
+      <div class="doors" data-reveal>
+        <div class="door" style="background:var(--bg)">
+          <div><div class="tier">Starter</div><div class="price"><b>$0</b> · up to 3 clients</div></div>
+          <ul>
+            <li>Claim your firm profile</li>
+            <li>Proposals, e-sign &amp; engagement letters</li>
+            <li>ACH payments — 0% card fees</li>
+            <li>Client-level financials</li>
+            <li>One brand workflow mapped</li>
+          </ul>
+          <p class="who">For firms testing Rollup on their first franchise clients.</p>
+          <button class="btn btn-ghost" onclick="openSignup(event,'accountant')">Start free</button>
+        </div>
+        <div class="door featured" style="background:var(--bg)">
+          <span class="flag">most firms land here</span>
+          <div><div class="tier">Firm</div><div class="price"><b>$29</b> /client/mo</div></div>
+          <ul>
+            <li>Everything in Starter, unlimited clients</li>
+            <li>Every brand's rules &amp; the submission queue</li>
+            <li>Accountant-reviewed monthly reporting</li>
+            <li>Recurring billing &amp; engagement health</li>
+            <li>Portfolio console across all clients</li>
+          </ul>
+          <p class="who">Only billed on active clients. A $1,450/mo engagement pays for it 50× over.</p>
+          <button class="btn btn-primary" onclick="openSignup(event,'accountant')">Start free →</button>
+        </div>
+        <div class="door" style="background:var(--bg)">
+          <div><div class="tier">Partner</div><div class="price"><b>Custom</b> · annual</div></div>
+          <ul>
+            <li>Everything in Firm</li>
+            <li>White-label client reporting</li>
+            <li>Marketplace priority &amp; qualified introductions</li>
+            <li>Teams, roles &amp; approval chains</li>
+            <li>Migration &amp; onboarding support</li>
+          </ul>
+          <p class="who">For franchise-specialist firms making Rollup their operating system.</p>
+          <a class="btn btn-ghost" href="#" onclick="return openSignup(event,'walk')">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final glow-emerald grain" aria-labelledby="h-facct">
+    <div class="wrap final-in">
+      <svg width="52" height="52" style="color:#fff" aria-hidden="true" data-reveal><use href="#coil"/></svg>
+      <h2 id="h-facct" data-reveal>Built to grow your firm —<br>and your clients.</h2>
+      <div class="hero-ctas" data-reveal style="justify-content:center">
+        <button class="btn btn-onlight" onclick="openSignup(event,'accountant')">Start free →</button>
+      </div>
+      <p class="sub" data-reveal>Works with QuickBooks and your practice-management tools — it doesn't replace them.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <a class="brand" href="#/" aria-label="Rollup home">
+        <svg width="22" height="22" style="color:var(--primary)" aria-hidden="true"><use href="#coil"/></svg>
+        <span class="word">rollup</span>
+      </a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#platform" data-home-anchor>Platform</a>
+        <a href="#pricing" data-home-anchor>Pricing</a>
+        <a href="#/accountants">For accountants</a>
+        <a href="#" onclick="return openSignup(event)">Start free</a>
+      </nav>
+      <span style="margin-left:auto">© <span id="yr">2026</span> rolluphq</span>
+    </div>
+    <p class="foot-note">Rollup is the software platform. CoverPanda Services is an independent franchise accounting practice built on Rollup. Demo figures shown throughout are illustrative.</p>
+  </div>
+</footer>
+
+<!-- ══════════════ SIGNUP ══════════════ -->
+<dialog id="signup" aria-labelledby="su-title">
+  <div class="su">
+    <div class="su-top">
+      <svg width="22" height="22" style="color:var(--primary)" aria-hidden="true"><use href="#coil"/></svg>
+      <span class="word">rollup</span>
+      <button class="su-close" onclick="closeSignup()" aria-label="Close signup">×</button>
+    </div>
+    <div class="su-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+
+    <div class="su-step" data-step="1">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <h3 id="su-title">Claim your workspace.</h3>
+        <p class="sub">No account needed to begin — this just seeds your setup.</p>
+        <div class="roles" role="group" aria-label="Choose your role">
+          <button class="role-btn" data-role="brand" aria-pressed="true">I run a brand<span class="rs">Franchisor · CFO · operator</span></button>
+          <button class="role-btn" data-role="accountant" aria-pressed="false">I keep the books<span class="rs">Accounting or bookkeeping firm</span></button>
+        </div>
+        <label>Brand or firm name
+          <input type="text" id="su-name" placeholder="Scoop Street Creamery" autocomplete="organization">
+          <span class="err" id="err-name">Enter your brand or firm name first</span>
+        </label>
+        <label>Website <span style="font-weight:400;color:var(--faint)">(or skip — you can upload your FDD later)</span>
+          <input type="text" id="su-site" placeholder="scoopstreet.com" inputmode="url">
+        </label>
+        <div class="su-actions">
+          <button class="btn btn-primary" onclick="suNext(2)">Continue →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="su-step" data-step="2" hidden>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <h3>Free today. Everything for 30 days.</h3>
+        <p class="sub">Your workspace starts on Free. The full product unlocks the moment you're in — for 30 days, no card.</p>
+        <div class="plan-compare">
+          <div class="ph">Free · forever</div>
+          <ul id="free-list">
+            <li>Claim your brand profile</li>
+            <li>Connect your corporate books, read-only</li>
+            <li>Collect royalty &amp; fee payments by ACH</li>
+            <li>Per-unit financials</li>
+          </ul>
+          <div class="ph trial">Unlocked in your 30-day trial</div>
+          <ul class="trial-list" id="trial-list">
+            <li>System-wide consolidation &amp; rankings</li>
+            <li>AI report builder &amp; board packs</li>
+            <li>Living data room + readiness score</li>
+            <li>Valuation tracking</li>
+          </ul>
+        </div>
+        <div class="su-actions">
+          <button class="back" onclick="suNext(1)">← Back</button>
+          <button class="btn btn-primary" onclick="suNext(3)">Sounds good →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="su-step" data-step="3" hidden>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <h3>Where should we build it?</h3>
+        <p class="sub">Work email only — no card, no sales call unless you book one.</p>
+        <label>Work email
+          <input type="email" id="su-email" placeholder="you@yourbrand.com" autocomplete="email">
+          <span class="err" id="err-email">Enter a valid work email</span>
+        </label>
+        <div class="su-actions">
+          <button class="back" onclick="suNext(2)">← Back</button>
+          <button class="btn btn-primary" onclick="suFinish()">Create my workspace →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="su-step" data-step="4" hidden>
+      <div class="su-success">
+        <svg class="coil-big" width="64" height="64" aria-hidden="true"><use href="#coil"/></svg>
+        <h3 id="su-done-title">Your workspace is rolling up.</h3>
+        <p id="su-done-copy">Check your inbox to sign in. Your 30-day full trial starts the first time you open the workspace — not before.</p>
+        <button class="btn btn-primary" onclick="closeSignup()">Done</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced) document.documentElement.classList.add('anim');
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* router */
+  var home = document.getElementById('view-home'),
+      acct = document.getElementById('view-accountants'),
+      navA = document.getElementById('nav-acct');
+  function route(){
+    var isAcct = location.hash.indexOf('#/accountants') === 0;
+    home.hidden = isAcct; acct.hidden = !isAcct;
+    if(isAcct){ navA.setAttribute('aria-current','page'); } else { navA.removeAttribute('aria-current'); }
+    document.querySelectorAll('[data-home-anchor]').forEach(function(a){
+      var id = a.getAttribute('href').replace('#','').replace('/','');
+      a.onclick = function(e){
+        if(!home.hidden){ return; }
+        e.preventDefault(); location.hash = '#/';
+        setTimeout(function(){ var t=document.getElementById(id); if(t) t.scrollIntoView(); }, 40);
+      };
+    });
+    window.scrollTo(0,0);
+    observeAll();
+  }
+  addEventListener('hashchange', route);
+  route();
+
+  /* reveals */
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.12, rootMargin:'0px 0px -6% 0px'}) : null;
+  function observeAll(){
+    document.querySelectorAll('[data-reveal]:not(.in)').forEach(function(el){
+      if(!io || reduced){ el.classList.add('in'); return; }
+      io.observe(el);
+    });
+  }
+  observeAll();
+  setTimeout(function(){ document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('in'); }); }, 2600);
+
+  /* step showcase */
+  var stepTabs = document.querySelectorAll('.steps .step');
+  var stepPanels = document.querySelectorAll('#stepPanels .step-panel');
+  var genTimers = [];
+  function genRun(){
+    var steps = document.querySelectorAll('[data-gen]'), doc = document.getElementById('genDoc');
+    genTimers.forEach(clearTimeout); genTimers = [];
+    if(reduced){ steps.forEach(function(s){ s.classList.add('done'); }); if(doc) doc.classList.remove('assembling'); return; }
+    steps.forEach(function(s){ s.classList.remove('done'); });
+    if(doc) doc.classList.add('assembling');
+    steps.forEach(function(s,k){ genTimers.push(setTimeout(function(){ s.classList.add('done'); }, 350 + k*420)); });
+    genTimers.push(setTimeout(function(){ if(doc) doc.classList.remove('assembling'); }, 350 + steps.length*420));
+  }
+  function stepShow(i){
+    stepTabs.forEach(function(t,k){ t.classList.toggle('sel', k===i); t.setAttribute('aria-selected', String(k===i)); });
+    stepPanels.forEach(function(p,k){ p.hidden = k!==i; });
+    if(i===4) genRun();
+  }
+  stepTabs.forEach(function(t,i){
+    t.addEventListener('click', function(){ stepShow(i); });
+    t.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stepShow(i); } });
+  });
+
+  /* royalty run ticker */
+  var stages = document.querySelectorAll('#royaltyRun [data-stage]');
+  if(reduced){ stages.forEach(function(s){ s.classList.add('done'); }); }
+  else {
+    var i = 0;
+    setInterval(function(){
+      if(i > stages.length){ stages.forEach(function(s){ s.classList.remove('done'); }); i = 0; return; }
+      for(var k=0;k<i;k++) stages[k].classList.add('done');
+      i++;
+    }, 1100);
+  }
+
+  /* count-ups */
+  function countUp(el){
+    var end = parseFloat(el.dataset.count), pre = el.dataset.prefix||'', suf = el.dataset.suffix||'';
+    var dec = (String(el.dataset.count).split('.')[1]||'').length;
+    if(reduced){ el.textContent = pre + end.toFixed(dec) + suf; return; }
+    var t0 = null;
+    function tick(ts){
+      if(!t0) t0 = ts;
+      var p = Math.min((ts - t0)/900, 1); p = 1 - Math.pow(1-p, 4);
+      el.textContent = pre + (end*p).toFixed(dec) + suf;
+      if(p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  var cio = io ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ countUp(e.target); cio.unobserve(e.target); } });
+  }, {threshold:.4}) : null;
+  document.querySelectorAll('[data-count]').forEach(function(el){ cio ? cio.observe(el) : countUp(el); });
+
+  /* readiness ring */
+  var ring = document.getElementById('ringArc');
+  if(ring){
+    var rio = io ? new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          ring.style.transition = reduced ? 'none' : 'stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)';
+          ring.style.strokeDashoffset = String(194.8 * (1 - .94));
+          rio.unobserve(e.target);
+        }
+      });
+    }, {threshold:.5}) : null;
+    if(rio) rio.observe(ring.closest('.ring')); else ring.style.strokeDashoffset = String(194.8*(1-.94));
+  }
+
+  /* ── signup ── */
+  var dlg = document.getElementById('signup'), curRole = 'brand';
+  window.captureStart = function(e, role){
+    e.preventDefault();
+    var input = document.getElementById(role === 'accountant' ? 'cap-email-acct' : 'cap-email-home');
+    var err = document.getElementById(role === 'accountant' ? 'cap-err-acct' : 'cap-err-home');
+    var v = input.value.trim();
+    if(v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ err.classList.add('show'); input.focus(); return false; }
+    err.classList.remove('show');
+    if(v) document.getElementById('su-email').value = v;
+    setRole(role); show(1); dlg.showModal();
+    return false;
+  };
+  window.openSignup = function(e, mode){
+    if(e) e.preventDefault();
+    if(mode === 'walk'){
+      alert('This is the secondary door: in production this links to cal.com/taylor-coverpanda/getting-started-with-coverpanda.');
+      return false;
+    }
+    setRole(mode === 'accountant' ? 'accountant' : (acct.hidden ? 'brand' : 'accountant'));
+    show(1); dlg.showModal();
+    return false;
+  };
+  window.closeSignup = function(){ dlg.close(); };
+  dlg.addEventListener('click', function(e){ if(e.target === dlg) dlg.close(); });
+
+  function setRole(r){
+    curRole = r;
+    document.querySelectorAll('.role-btn').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.dataset.role === r));
+    });
+    var name = document.getElementById('su-name');
+    name.placeholder = r === 'accountant' ? 'Meridian Franchise Advisors' : 'Scoop Street Creamery';
+    document.getElementById('free-list').innerHTML = r === 'accountant'
+      ? '<li>Claim your firm profile</li><li>Add clients &amp; map one brand workflow</li><li>Send proposals &amp; collect ACH payments</li><li>Client-level financials</li>'
+      : '<li>Claim your brand profile</li><li>Connect your corporate books, read-only</li><li>Collect royalty &amp; fee payments by ACH</li><li>Per-unit financials</li>';
+    document.getElementById('trial-list').innerHTML = r === 'accountant'
+      ? '<li>Every brand’s rules &amp; submission queue</li><li>Accountant-reviewed reporting</li><li>Portfolio console across all clients</li><li>Marketplace profile &amp; introductions</li>'
+      : '<li>System-wide consolidation &amp; rankings</li><li>AI report builder &amp; board packs</li><li>Living data room + readiness score</li><li>Valuation tracking</li>';
+  }
+  document.querySelectorAll('.role-btn').forEach(function(b){
+    b.addEventListener('click', function(){ setRole(b.dataset.role); });
+  });
+
+  function show(n){
+    document.querySelectorAll('.su-step').forEach(function(s){ s.hidden = s.dataset.step !== String(n); });
+    document.querySelectorAll('.su-dots span').forEach(function(d,i){ d.classList.toggle('on', i < Math.min(n,3)); });
+  }
+  window.suNext = function(n){
+    if(n === 2){
+      var name = document.getElementById('su-name'), err = document.getElementById('err-name');
+      if(!name.value.trim()){ err.classList.add('show'); name.focus(); return; }
+      err.classList.remove('show');
+    }
+    show(n);
+  };
+  document.getElementById('su-name').addEventListener('input', function(){ document.getElementById('err-name').classList.remove('show'); });
+  document.getElementById('su-email').addEventListener('input', function(){ document.getElementById('err-email').classList.remove('show'); });
+  window.suFinish = function(){
+    var em = document.getElementById('su-email'), err = document.getElementById('err-email');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim())){ err.classList.add('show'); em.focus(); return; }
+    err.classList.remove('show');
+    var nm = document.getElementById('su-name').value.trim();
+    document.getElementById('su-done-title').textContent =
+      (nm ? nm : 'Your workspace') + (curRole === 'accountant' ? ' — your firm workspace is rolling up.' : ' is rolling up.');
+    show(4);
+  };
+})();
+</script>
+
+</html>
