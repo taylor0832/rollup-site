@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FranWallet — Know what your locations are worth</title>
-<meta name="claude:search" content="A clickable landing page and sign-up flow prototype for a franchise operator wallet. Visitors pick their brand, units, goals and sales, then see an estimated value and funding range on a green wallet card before creating an account. Three doors cover operators, portfolio managers and a capital arm. Resembles a fintech onboarding funnel or price-discovery tool.">
-<meta name="description" content="Estimate what your franchise locations are worth and what funding you may qualify for.">
+<title>FranWallet — See what your locations can raise</title>
+<meta name="claude:search" content="A clickable landing page and sign-up flow prototype for a franchise operator wallet. Visitors pick their brand, units, what the money is for, sales and existing loans, then see a funding range and lender-readiness checklist on a green wallet card before creating an account. Three doors cover operators, portfolio managers and a capital arm. Resembles a fintech onboarding funnel or price-discovery tool.">
+<meta name="description" content="See what your franchise locations could raise, and what lenders will ask for.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
@@ -138,6 +138,14 @@
   .readout .r:last-child{border-bottom:none;padding-bottom:0}
   .readout .r span{color:var(--muted)}
   .readout .r b{font-weight:650;text-align:right;white-space:nowrap}
+  .readiness{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+  .readiness i{display:block;height:100%;background:var(--green);border-radius:8px}
+  .checks{list-style:none;margin-top:10px;display:grid;gap:6px;font-size:.93rem}
+  .checks li{display:flex;justify-content:space-between;gap:12px;padding-left:22px;position:relative}
+  .checks li::before{content:"";position:absolute;left:2px;top:6px;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line)}
+  .checks li.ok::before{background:var(--green);border-color:var(--green)}
+  .checks b{font-weight:550;color:var(--muted);white-space:nowrap}
+  .checks li.ok b{color:var(--green)}
   .next-move{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--brass-soft);font-size:.95rem}
   .next-move b{display:block;margin-bottom:2px}
   .fine{margin-top:12px;font-size:.8rem;color:var(--muted)}
@@ -219,26 +227,26 @@
   </nav>
   <div class="right">
     <a class="btn btn-quiet" href="#">Sign in</a>
-    <a class="btn btn-line" href="#panel" data-door="operator">Get your estimate</a>
+    <a class="btn btn-line" href="#panel" data-door="operator">See what you can raise</a>
   </div>
 </header>
 
 <main class="hero">
   <div class="pitch">
     <div class="pitch-top">
-      <h1>Know what your locations are worth.</h1>
-      <p class="lede">Name your brand and answer three questions. You'll see an estimated value and funding range for your units in about two minutes, for free.</p>
+      <h1>See what your locations can raise.</h1>
+      <p class="lede">Name your brand and answer three questions. In about two minutes you'll see a funding range for your next location, refinance or remodel, and exactly what lenders will ask you for. Free.</p>
     </div>
     <div class="pitch-bottom">
       <ul class="trust">
-        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Your franchisor isn't notified</b> when you look up a number.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Built for franchise lending:</b> the sales, P&amp;L and debt schedule lenders ask for, in one place.</span></li>
         <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>You decide who sees your wallet:</b> lenders, buyers, your accountant, or no one.</span></li>
-        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Estimates, not offers.</b> Connecting your books makes them sharper.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Estimates, not offers.</b> Connecting your books turns them into numbers lenders can verify.</span></li>
       </ul>
       <p class="doors-head" id="doors-head">Choose how you're coming in</p>
       <div class="doors" role="group" aria-labelledby="doors-head">
         <button class="door" data-door="operator" aria-pressed="true">
-          <span class="who">I run franchise locations</span><span class="prod">FranWallet: value, funding and a profile you control</span>
+          <span class="who">I run franchise locations</span><span class="prod">FranWallet: your funding range and a lender-ready profile</span>
           <svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         </button>
         <button class="door" data-door="portfolio" aria-pressed="false">
@@ -253,7 +261,7 @@
     </div>
   </div>
 
-  <section class="panel" id="panel" aria-label="Get your estimate">
+  <section class="panel" id="panel" aria-label="See what you can raise">
     <ol class="steps" id="steps" aria-hidden="true"></ol>
     <p class="steps-label" id="stepsLabel"></p>
     <div class="card" id="card" aria-live="polite">
@@ -264,7 +272,7 @@
       </div>
       <div class="card-facts" id="cFacts"></div>
       <div class="card-value">
-        <div class="lbl" id="cValLbl">Estimated value</div>
+        <div class="lbl" id="cValLbl">Funding you may be able to raise</div>
         <div class="amt pending" id="cVal">$—</div>
       </div>
     </div>
@@ -279,7 +287,7 @@
     <div class="flow">
       <div class="hub">
         <h3>FranWallet</h3>
-        <p>For operators. A living financial profile of every unit you own, with your value and funding range kept current.</p>
+        <p>For operators. A living, lender-ready profile of every unit you own, with your funding range kept current.</p>
         <ul><li>Unit sales</li><li>Bank and card feeds</li><li>Debt schedule</li><li>P&amp;L</li><li>Documents</li></ul>
       </div>
       <div class="share">
@@ -303,7 +311,7 @@
 </section>
 
 <footer>
-  <p>Prototype. Brands and figures are illustrative. Estimates come from category benchmarks and your inputs; they are not appraisals, offers, or commitments to lend.</p>
+  <p>Prototype. Brands and figures are illustrative. Funding ranges and values come from category benchmarks and your inputs; they are not appraisals, offers, or commitments to lend.</p>
   <p>FranWallet, CoverPanda and Fran-Capital share one data layer. Nothing is shared between them without the operator's consent.</p>
 </footer>
 
@@ -319,21 +327,22 @@ const BRANDS = [
   {name:"Brick Oven Bros", cat:"Pizza", auv:950000, margin:.12},
   {name:"Sunday Smash Burgers", cat:"Burgers", auv:1300000, margin:.11},
 ];
-const GOALS = ["Fund a new location","Buy more units","Sell some or all","Refinance debt","Get my books in order","Just curious"];
+const GOALS = ["Open a new location","Buy more units","Remodel or equipment","Refinance debt","Working capital","Sell some or all"];
+const DEBT = [["None",0],["Under $250K",125000],["$250K–$1M",600000],["Over $1M",1500000]];
 const WHEN = ["Now","This quarter","This year","No rush"];
 const STATES = ["Arizona","California","Colorado","Florida","Georgia","Idaho","Illinois","Nevada","North Carolina","Ohio","Texas","Utah","Washington","Other"];
 
 const fmt = n => n >= 1e6 ? "$" + (n/1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : "$" + Math.round(n/1e3) + "K";
 
 const FLOWS = {
-  operator:{sub:"FranWallet", steps:["Your brand","Your goals","Your numbers","Your estimate"]},
+  operator:{sub:"FranWallet", steps:["Your brand","Use of funds","Your numbers","Your funding range"]},
   portfolio:{sub:"CoverPanda portfolio", steps:["Your units","Your portfolio","Save"]},
   capital:{sub:"Fran-Capital", steps:["Criteria","Quick check","Next step"]},
 };
 
 let S;
 function fresh(door="operator"){
-  S = {door, step:0, brand:null, units:1, state:"", goals:[], when:"", sales:null, connected:false, saved:false,
+  S = {door, step:0, brand:null, units:1, state:"", goals:[], when:"", sales:null, debt:null, connected:false, saved:false,
        pf:null, cap:{units:3, sales:900000, years:"3–5 years"}};
 }
 
@@ -347,7 +356,7 @@ function renderCard(){
   const facts = [];
   if (S.door === "operator"){
     facts.push(["Locations", b ? S.units : "—"]);
-    facts.push(["Goal", S.goals.length ? (S.goals.length > 1 ? S.goals[0] + " +" + (S.goals.length-1) : S.goals[0]) : "—"]);
+    facts.push(["For", S.goals.length ? (S.goals.length > 1 ? S.goals[0] + " +" + (S.goals.length-1) : S.goals[0]) : "—"]);
     facts.push(["Timeline", S.when || "—"]);
   } else if (S.door === "portfolio"){
     facts.push(["Units", S.pf ? S.pf.length : "—"]);
@@ -361,9 +370,9 @@ function renderCard(){
   $("#cFacts").innerHTML = facts.map(([k,v]) => `<div>${k}<b>${v}</b></div>`).join("");
   const val = $("#cVal"), lbl = $("#cValLbl");
   if (S.door === "operator"){
-    lbl.textContent = "Estimated value";
+    lbl.textContent = "Funding you may be able to raise";
     const e = estimate();
-    if (e && S.step >= 3){ val.textContent = fmt(e.vLo) + " – " + fmt(e.vHi); val.classList.remove("pending"); }
+    if (e && S.step >= 3){ val.textContent = e.fHi > 0 ? fmt(e.fLo) + " – " + fmt(e.fHi) : "Not yet"; val.classList.remove("pending"); }
     else { val.textContent = "$—"; val.classList.add("pending"); }
   } else if (S.door === "portfolio"){
     lbl.textContent = "Trailing 12-month sales";
@@ -382,7 +391,9 @@ function estimate(){
   if (!S.brand) return null;
   const sales = S.sales ?? S.brand.auv;
   const ebitda = S.units * sales * S.brand.margin;
-  return {sales, ebitda, vLo:ebitda*2.6, vHi:ebitda*3.8, fLo:ebitda*1.5, fHi:ebitda*3};
+  const debt = S.debt ?? 0;
+  const fLo = Math.max(0, ebitda*2 - debt), fHi = Math.max(0, ebitda*3.2 - debt);
+  return {sales, ebitda, debt, vLo:ebitda*2.6, vHi:ebitda*3.8, fLo, fHi};
 }
 function capRange(){
   const ebitda = S.cap.units * S.cap.sales * .15;
@@ -453,10 +464,10 @@ const VIEWS = {
       </div>
       ${navRow({ok:!!S.brand})}`,
     1:() => `
-      <h2>What are you trying to do?</h2>
-      <p class="help">Pick any that apply. This shapes what we show you next, not the estimate.</p>
+      <h2>What's the money for?</h2>
+      <p class="help">Pick any that apply. Lenders look at each one differently, so this shapes which ones we point you to.</p>
       <div class="field"><div class="chips" id="goalChips">${GOALS.map(g=>`<button class="chip-btn" aria-pressed="${S.goals.includes(g)}">${g}</button>`).join("")}</div></div>
-      <div class="field"><span class="flabel">When?</span><div class="chips" id="whenChips">${WHEN.map(w=>`<button class="chip-btn" aria-pressed="${S.when===w}">${w}</button>`).join("")}</div></div>
+      <div class="field"><span class="flabel">When do you need it?</span><div class="chips" id="whenChips">${WHEN.map(w=>`<button class="chip-btn" aria-pressed="${S.when===w}">${w}</button>`).join("")}</div></div>
       ${navRow({ok:S.goals.length>0})}`,
     2:() => {
       const auv = S.brand.auv, v = S.sales ?? auv;
@@ -469,37 +480,51 @@ const VIEWS = {
         <input type="range" id="sRange" min="${min}" max="${max}" step="10000" value="${v}" aria-label="Average annual sales per location" ${S.connected?'disabled':''}>
         <div class="range-ends"><span>${fmt(min)}</span><span>${S.brand.cat} average ${fmt(auv)}</span><span>${fmt(max)}</span></div>
       </div>
+      <div class="field"><span class="flabel">Loans outstanding across your locations</span>
+        <div class="chips" id="debtChips">${DEBT.map(([l,v])=>`<button class="chip-btn" data-v="${v}" aria-pressed="${S.debt===v}">${l}</button>`).join("")}</div></div>
       <div class="or">or skip the guessing</div>
       <button class="connect ${S.connected?'done':''}" id="connectBtn">
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="#0E5A45" stroke-width="1.6"/><path d="M7 11.5l2.6 2.6L15 8.5" fill="none" stroke="#0E5A45" stroke-width="1.8" ${S.connected?'':'opacity="0"'}/></svg>
         <div><b>${S.connected ? "QuickBooks connected" : "Connect QuickBooks or your POS"}</b>
         <span>${S.connected ? `Pulled 12 months for ${S.units} location${S.units>1?'s':''}` : "We read sales only. Read-only, and you can disconnect anytime."}</span></div>
       </button>
-      ${navRow({next:"See my estimate"})}`;
+      ${navRow({next:"See what I can raise", ok:S.debt!==null})}`;
     },
     3:() => {
       const e = estimate();
       const g = S.goals;
-      let move = ["Sharpen this number","Connect your books and bank so the range narrows and stays current."];
+      const ready = [
+        ["12 months of sales", S.connected ? "Verified" : "Self-reported", S.connected],
+        ["Bank statements", S.connected ? "Connected" : "Not yet", S.connected],
+        ["Existing loans", S.debt === 0 ? "None" : "Self-reported", S.debt === 0],
+        ["Profit and loss", "Not yet", false],
+        ["Last two tax returns", "Not yet", false],
+      ];
+      const done = ready.filter(r => r[2]).length;
+      let move = ["Take this to lenders in one step","Finish your checklist and share your wallet with franchise lenders. It replaces the usual document chase."];
       if (g.includes("Sell some or all")) move = ["Fran-Capital can look at your units","Share your wallet with Fran-Capital for a direct, no-obligation review."];
-      else if (g.includes("Fund a new location") || g.includes("Buy more units")) move = ["Take this to lenders in one step","Your wallet becomes the package lenders ask for: sales, P&L, debt and documents."];
-      else if (g.includes("Refinance debt")) move = ["Add your debt schedule","Upload your loans and we'll show what refinancing could free up each month."];
+      else if (g.includes("Refinance debt")) move = ["Add your loan statements","Upload them and we'll show what refinancing could free up each month."];
+      else if (!S.connected) move = ["Turn this range into a number lenders trust","Connect QuickBooks and your bank. Verified sales move you up the checklist and usually narrow the range."];
       return `
-      <h2>Here's where you stand.</h2>
-      <p class="help">${S.connected ? "Based on your connected books." : "Based on your inputs and " + S.brand.cat.toLowerCase() + " benchmarks."} Create an account to save it and watch it move.</p>
+      <h2>${e.fHi > 0 ? "Here's what you could raise." : "Not much room to borrow yet."}</h2>
+      <p class="help">${S.connected ? "Based on your connected books" : "Based on your inputs and " + S.brand.cat.toLowerCase() + " benchmarks"}, after your existing loans. Create an account to save it and watch it move.</p>
       <div class="readout">
-        <div class="r"><span>Estimated value of ${S.units} location${S.units>1?'s':''}</span><b>${fmt(e.vLo)} – ${fmt(e.vHi)}</b></div>
-        <div class="r"><span>Growth funding you may be able to raise</span><b>${fmt(e.fLo)} – ${fmt(e.fHi)}</b></div>
+        <div class="r"><span>Funding you may be able to raise</span><b>${e.fHi > 0 ? fmt(e.fLo) + " – " + fmt(e.fHi) : "$0"}</b></div>
         <div class="r"><span>Estimated cash flow (EBITDA)</span><b>${fmt(e.ebitda)} / yr</b></div>
+        <div class="r"><span>Estimated value of ${S.units} location${S.units>1?'s':''}</span><b>${fmt(e.vLo)} – ${fmt(e.vHi)}</b></div>
+      </div>
+      <div class="field"><span class="flabel">Lender-ready: ${done} of ${ready.length}</span>
+        <div class="readiness" aria-hidden="true"><i style="width:${done/ready.length*100}%"></i></div>
+        <ul class="checks">${ready.map(r=>`<li class="${r[2]?'ok':''}"><span>${r[0]}</span><b>${r[1]}</b></li>`).join("")}</ul>
       </div>
       <div class="next-move"><b>${move[0]}</b>${move[1]}</div>
-      <p class="fine">Estimates, not offers or appraisals. Your franchisor is not notified.</p>
+      <p class="fine">Estimates, not offers or commitments to lend. Final terms depend on the lender and your franchisor's financing requirements.</p>
       ${navRow({next:"Save to my wallet"})}`;
     },
-    4: acctView("Save this to your wallet","Your estimate updates as your numbers do. Set up an account to keep it."),
+    4: acctView("Save this to your wallet","Your funding range updates as your numbers do. Set up an account to keep it and finish your lender checklist."),
     saved:() => `
       <h2>Your wallet is set up.</h2>
-      <p class="help">Check your inbox for a sign-in link. Next, connect your bank and books so your estimate stays current.</p>
+      <p class="help">Check your inbox for a sign-in link. Next, connect your bank and books to verify your numbers and move up your lender checklist.</p>
       <div class="readout">
         <div class="r"><span>Shared with</span><b>No one yet</b></div>
         <div class="r"><span>Next step</span><b>Connect QuickBooks</b></div>
@@ -614,6 +639,11 @@ const WIRE = {
         if (S.connected) return;
         S.connected = true; S.sales = Math.round(S.brand.auv * 1.07 / 1000) * 1000; render();
       };
+      document.querySelectorAll("#debtChips .chip-btn").forEach(b => b.onclick = () => {
+        S.debt = +b.dataset.v;
+        document.querySelectorAll("#debtChips .chip-btn").forEach(x => x.setAttribute("aria-pressed", x === b));
+        $("#nextBtn").disabled = false;
+      });
       $("#nextBtn").onclick = () => { if (S.sales == null) S.sales = S.brand.auv; S.step = 3; pulse(); render(); };
     },
     3:() => { $("#nextBtn").onclick = () => { S.step = 4; render(); setTimeout(()=>$("#em").focus(),50); }; },
