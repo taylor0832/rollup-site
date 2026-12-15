@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FranWallet — Know what your locations are worth</title>
+<meta name="claude:search" content="A clickable landing page and sign-up flow prototype for a franchise operator wallet. Visitors pick their brand, units, goals and sales, then see an estimated value and funding range on a green wallet card before creating an account. Three doors cover operators, portfolio managers and a capital arm. Resembles a fintech onboarding funnel or price-discovery tool.">
+<meta name="description" content="Estimate what your franchise locations are worth and what funding you may qualify for.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+  :root{
+    --ink:#17201C;
+    --muted:#55625C;
+    --paper:#FFFFFF;
+    --field:#EDF1EE;
+    --line:#D6DEDA;
+    --green:#0E5A45;
+    --green-deep:#093D2F;
+    --green-tint:#DCEBE4;
+    --brass:#D9A92B;
+    --brass-soft:#F6E7B8;
+    --danger:#A3321F;
+    --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:none;background:none}
+  a{color:inherit}
+  :focus-visible{outline:2.5px solid var(--green);outline-offset:2px;border-radius:6px}
+  h1,h2,h3{font-stretch:118%;font-weight:760;letter-spacing:-0.02em;line-height:1.05;text-wrap:balance}
+
+  /* top bar */
+  .top{display:flex;align-items:center;gap:28px;padding:16px clamp(20px,4vw,48px);border-bottom:1px solid var(--line)}
+  .mark{display:flex;align-items:center;gap:9px;text-decoration:none;font-stretch:118%;font-weight:780;font-size:1.25rem;letter-spacing:-0.03em}
+  .mark svg{flex:none}
+  .top nav{display:flex;gap:22px;font-size:.94rem;color:var(--muted)}
+  .top nav a{text-decoration:none}
+  .top nav a:hover{color:var(--ink)}
+  .top .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:620;border-radius:10px;padding:11px 18px;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,transform .12s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-solid{background:var(--green);color:#fff}
+  .btn-solid:hover{background:var(--green-deep)}
+  .btn-solid:disabled{background:#9DB3AA;cursor:not-allowed}
+  .btn-line{border:1.5px solid var(--line);background:#fff}
+  .btn-line:hover{border-color:var(--ink)}
+  .btn-quiet{color:var(--muted);padding:11px 6px}
+  .btn-quiet:hover{color:var(--ink)}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(28px,5vw,72px);padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);max-width:1280px;margin:0 auto;align-items:start}
+  .pitch h1{font-size:clamp(2.4rem,5.4vw,4.4rem);max-width:12ch}
+  .pitch .lede{margin-top:18px;font-size:clamp(1.05rem,1.5vw,1.2rem);color:var(--muted);max-width:46ch}
+  .trust{list-style:none;margin-top:26px;display:grid;gap:10px;font-size:.96rem}
+  .trust li{display:flex;gap:10px;align-items:flex-start}
+  .trust svg{flex:none;margin-top:3px;color:var(--green)}
+  .doors-head{margin-top:40px;font-weight:650;font-size:.95rem}
+  .doors{margin-top:12px;display:grid;gap:10px;max-width:520px}
+  .door{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;transition:border-color .15s ease,background-color .15s ease}
+  .door:hover{border-color:var(--ink)}
+  .door[aria-pressed="true"]{border-color:var(--green);background:var(--green-tint)}
+  .door .who{font-weight:650}
+  .door .prod{grid-column:1;font-size:.88rem;color:var(--muted)}
+  .door .chev{grid-row:1 / span 2;grid-column:2;color:var(--muted)}
+
+  /* panel */
+  .panel{background:var(--field);border-radius:22px;padding:clamp(18px,3vw,28px);position:sticky;top:20px}
+  .steps{display:flex;gap:6px;list-style:none;margin-bottom:16px}
+  .steps li{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background-color .3s ease}
+  .steps li.on{background:var(--green)}
+  .steps-label{font-size:.85rem;color:var(--muted);margin-bottom:14px}
+
+  /* the wallet card: the one bold element */
+  .card{position:relative;border-radius:18px;padding:20px 22px 18px;color:#fff;background:
+      radial-gradient(120% 140% at 100% 0%, #13745A 0%, transparent 55%),
+      linear-gradient(160deg,var(--green) 0%,var(--green-deep) 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 18px 40px -22px rgba(9,61,47,.7);
+    min-height:196px;display:flex;flex-direction:column;overflow:hidden}
+  .card::after{content:"";position:absolute;right:-40px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(255,255,255,.09);box-shadow:0 0 0 26px rgba(255,255,255,.03)}
+  .card-top{display:flex;align-items:center;gap:12px}
+  .chip{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--brass-soft),var(--brass));position:relative;flex:none}
+  .chip::before{content:"";position:absolute;inset:7px 0;border-top:1px solid rgba(23,32,28,.25);border-bottom:1px solid rgba(23,32,28,.25)}
+  .card-brand{font-stretch:118%;font-weight:720;font-size:1.15rem;letter-spacing:-0.01em;line-height:1.15}
+  .card-brand small{display:block;font-stretch:100%;font-weight:450;font-size:.82rem;color:rgba(255,255,255,.7);letter-spacing:0}
+  .card-reset{margin-left:auto;white-space:nowrap;flex:none;font-size:.82rem;color:rgba(255,255,255,.75);padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22)}
+  .card-reset:hover{color:#fff;border-color:rgba(255,255,255,.5)}
+  .card-facts{display:flex;gap:22px;margin-top:18px;font-size:.84rem;color:rgba(255,255,255,.72);flex-wrap:wrap}
+  .card-facts b{display:block;color:#fff;font-weight:620;font-size:.98rem}
+  .card-value{margin-top:auto;padding-top:16px;position:relative;z-index:1}
+  .card-value .lbl{font-size:.84rem;color:rgba(255,255,255,.72)}
+  .card-value .amt{font-stretch:112%;font-weight:760;font-size:clamp(1.6rem,4vw,2.1rem);letter-spacing:-0.02em;line-height:1.1}
+  .card-value .amt.pending{color:rgba(255,255,255,.35)}
+
+  /* step body */
+  .stage{margin-top:20px;background:#fff;border-radius:16px;padding:clamp(18px,2.6vw,24px);border:1px solid var(--line)}
+  .stage h2{font-size:clamp(1.35rem,2.4vw,1.6rem)}
+  .stage .help{margin-top:8px;color:var(--muted);font-size:.95rem;max-width:48ch}
+  .field{margin-top:18px}
+  .field > label,.field > .flabel{display:block;font-weight:620;font-size:.95rem;margin-bottom:8px}
+  .search{position:relative}
+  .search input{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:1.05rem;background:#fff}
+  .search input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 4px var(--green-tint)}
+  .results{list-style:none;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:252px;overflow-y:auto}
+  .results:empty{display:none}
+  .results button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .results li:last-child button{border-bottom:none}
+  .results button:hover,.results button:focus-visible{background:var(--field);outline:none}
+  .results .cat{color:var(--muted);font-size:.88rem}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+  .stepper button{width:46px;height:48px;font-size:1.3rem;color:var(--green)}
+  .stepper button:hover{background:var(--field)}
+  .stepper output{flex:1;text-align:center;font-weight:650;font-size:1.1rem}
+  select{width:100%;height:51px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip-btn{padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:.95rem;background:#fff;transition:border-color .12s ease,background-color .12s ease}
+  .chip-btn:hover{border-color:var(--ink)}
+  .chip-btn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+  .slider-val{font-stretch:112%;font-weight:740;font-size:1.7rem;letter-spacing:-0.02em}
+  .slider-val small{font-stretch:100%;font-weight:450;font-size:.9rem;color:var(--muted)}
+  input[type=range]{width:100%;margin-top:10px;accent-color:var(--green);height:28px}
+  .range-ends{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+  .or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:.85rem}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  .connect{width:100%;display:flex;align-items:center;gap:12px;padding:13px 16px;border:1.5px dashed var(--line);border-radius:12px;text-align:left}
+  .connect:hover{border-color:var(--green)}
+  .connect b{display:block;font-weight:620}
+  .connect span{font-size:.88rem;color:var(--muted)}
+  .connect.done{border-style:solid;border-color:var(--green);background:var(--green-tint)}
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px}
+  .nav-row .btn-solid{min-width:132px}
+  .err{color:var(--danger);font-size:.88rem;margin-top:8px;display:none}
+  .err.show{display:block}
+
+  .readout{display:grid;gap:12px;margin-top:16px}
+  .readout .r{display:flex;justify-content:space-between;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:.95rem}
+  .readout .r:last-child{border-bottom:none;padding-bottom:0}
+  .readout .r span{color:var(--muted)}
+  .readout .r b{font-weight:650;text-align:right;white-space:nowrap}
+  .next-move{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--brass-soft);font-size:.95rem}
+  .next-move b{display:block;margin-bottom:2px}
+  .fine{margin-top:12px;font-size:.8rem;color:var(--muted)}
+  .acct input[type=email],.acct input[type=tel],.acct input[type=text]{width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px}
+  .acct input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 4px var(--green-tint)}
+  .acct .btn{width:100%;margin-top:10px}
+  .google{display:flex;gap:10px;border:1.5px solid var(--line);background:#fff}
+  .google:hover{border-color:var(--ink)}
+
+  .drop{margin-top:18px;border:1.5px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;background:#fff;width:100%}
+  .drop:hover,.drop.over{border-color:var(--green);background:var(--green-tint)}
+  .drop b{display:block;font-weight:640}
+  .drop span{font-size:.88rem;color:var(--muted)}
+  table.units{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}
+  table.units th{text-align:left;font-weight:600;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line)}
+  table.units td{padding:8px 6px;border-bottom:1px solid var(--line)}
+  table.units td.n,table.units th.n{text-align:right}
+  .flag{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:999px;background:var(--brass-soft)}
+  .flag.ok{background:var(--green-tint)}
+  .crit{list-style:none;margin-top:14px;display:grid;gap:8px;font-size:.95rem}
+  .crit li{display:flex;gap:10px}
+  .crit li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--brass);margin-top:8px}
+
+  /* how it fits */
+  .fit{background:var(--field);padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px)}
+  .fit-in{max-width:1180px;margin:0 auto}
+  .fit h2{font-size:clamp(1.8rem,3.4vw,2.6rem);max-width:20ch}
+  .fit .lede{margin-top:14px;color:var(--muted);max-width:60ch;font-size:1.08rem}
+  .flow{margin-top:40px;display:grid;grid-template-columns:1.1fr auto 1fr;gap:20px;align-items:center}
+  .hub{background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;border-radius:20px;padding:24px}
+  .hub h3{font-size:1.35rem}
+  .hub p{margin-top:8px;color:rgba(255,255,255,.78);font-size:.96rem}
+  .hub ul{margin-top:14px;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .hub li{font-size:.82rem;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12)}
+  .share{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:.85rem;text-align:center}
+  .share svg{color:var(--green)}
+  .spokes{display:grid;gap:14px}
+  .spoke{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .spoke h3{font-size:1.12rem}
+  .spoke .for{font-size:.88rem;color:var(--muted);margin-top:2px}
+  .spoke p{margin-top:8px;font-size:.95rem}
+  footer{padding:28px clamp(20px,4vw,48px);font-size:.84rem;color:var(--muted);max-width:1280px;margin:0 auto}
+  footer p + p{margin-top:6px}
+
+  .fade-in{animation:fadeIn .28s ease both}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card.pulse{animation:pulse .5s ease}
+  @keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.015)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.fade-in,.card.pulse{animation:none}*{transition:none!important}}
+
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr}
+    .panel{position:static}
+    .pitch{display:contents}
+    .pitch-top{order:1}
+    .panel{order:2}
+    .pitch-bottom{order:3}
+    .top nav{display:none}
+    .flow{grid-template-columns:1fr}
+    .share{flex-direction:row;justify-content:center}
+    .share svg{transform:rotate(90deg)}
+  }
+  @media (max-width:440px){
+    .row2{grid-template-columns:1fr}
+    .top .right .btn-line{display:none}
+    .card-facts{gap:16px}
+  }
+</style>
+
+<header class="top">
+  <a class="mark" href="#" aria-label="FranWallet home">
+    <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="1" y="4" width="24" height="17" rx="4" fill="#0E5A45"/><path d="M4 4 L17 1.2 a2 2 0 0 1 2.4 1.6 L19.6 4" fill="none" stroke="#0E5A45" stroke-width="2"/><rect x="16" y="10" width="9" height="5" rx="2.5" fill="#D9A92B"/></svg>
+    FranWallet
+  </a>
+  <nav aria-label="Primary">
+    <a href="#fit">How it fits together</a>
+    <a href="#" data-door="portfolio">For portfolios</a>
+    <a href="#" data-door="capital">Fran-Capital</a>
+  </nav>
+  <div class="right">
+    <a class="btn btn-quiet" href="#">Sign in</a>
+    <a class="btn btn-line" href="#panel" data-door="operator">Get your estimate</a>
+  </div>
+</header>
+
+<main class="hero">
+  <div class="pitch">
+    <div class="pitch-top">
+      <h1>Know what your locations are worth.</h1>
+      <p class="lede">Name your brand and answer three questions. You'll see an estimated value and funding range for your units in about two minutes, for free.</p>
+    </div>
+    <div class="pitch-bottom">
+      <ul class="trust">
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Your franchisor isn't notified</b> when you look up a number.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>You decide who sees your wallet:</b> lenders, buyers, your accountant, or no one.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Estimates, not offers.</b> Connecting your books makes them sharper.</span></li>
+      </ul>
+      <p class="doors-head" id="doors-head">Choose how you're coming in</p>
+      <div class="doors" role="group" aria-labelledby="doors-head">
+        <button class="door" data-door="operator" aria-pressed="true">
+          <span class="who">I run franchise locations</span><span class="prod">FranWallet: value, funding and a profile you control</span>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+        <button class="door" data-door="portfolio" aria-pressed="false">
+          <span class="who">I manage a portfolio of units</span><span class="prod">CoverPanda: every location's performance in one view</span>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+        <button class="door" data-door="capital" aria-pressed="false">
+          <span class="who">I want to sell or fund units</span><span class="prod">Fran-Capital: direct capital for units that qualify</span>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel" id="panel" aria-label="Get your estimate">
+    <ol class="steps" id="steps" aria-hidden="true"></ol>
+    <p class="steps-label" id="stepsLabel"></p>
+    <div class="card" id="card" aria-live="polite">
+      <div class="card-top">
+        <span class="chip" aria-hidden="true"></span>
+        <div class="card-brand" id="cBrand">Your brand<small id="cSub">FranWallet</small></div>
+        <button class="card-reset" id="resetBtn" hidden>Start over</button>
+      </div>
+      <div class="card-facts" id="cFacts"></div>
+      <div class="card-value">
+        <div class="lbl" id="cValLbl">Estimated value</div>
+        <div class="amt pending" id="cVal">$—</div>
+      </div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </section>
+</main>
+
+<section class="fit" id="fit" aria-labelledby="h-fit">
+  <div class="fit-in">
+    <h2 id="h-fit">One wallet per operator. Three ways it gets used.</h2>
+    <p class="lede">Operators build their wallet once: units, sales, debt, documents. Portfolios watch it and capital acts on it, but only with the operator's permission.</p>
+    <div class="flow">
+      <div class="hub">
+        <h3>FranWallet</h3>
+        <p>For operators. A living financial profile of every unit you own, with your value and funding range kept current.</p>
+        <ul><li>Unit sales</li><li>Bank and card feeds</li><li>Debt schedule</li><li>P&amp;L</li><li>Documents</li></ul>
+      </div>
+      <div class="share">
+        <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 10h34M28 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Shared when<br>you say so
+      </div>
+      <div class="spokes">
+        <div class="spoke">
+          <h3>CoverPanda</h3>
+          <p class="for">For multi-unit platforms, portfolio companies and investors</p>
+          <p>Every location's sales, margin and debt in one view. Flag the units drifting off plan before the quarter closes.</p>
+        </div>
+        <div class="spoke">
+          <h3>Fran-Capital</h3>
+          <p class="for">Direct capital for operators who qualify</p>
+          <p>Growth funding, recapitalizations, or a direct offer to buy units, underwritten from the wallet instead of a data room.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Prototype. Brands and figures are illustrative. Estimates come from category benchmarks and your inputs; they are not appraisals, offers, or commitments to lend.</p>
+  <p>FranWallet, CoverPanda and Fran-Capital share one data layer. Nothing is shared between them without the operator's consent.</p>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const BRANDS = [
+  {name:"Scoop Street Creamery", cat:"Dessert", auv:620000, margin:.14},
+  {name:"Copper Kettle Coffee", cat:"Coffee", auv:840000, margin:.13},
+  {name:"Northside Fitness", cat:"Fitness", auv:1100000, margin:.18},
+  {name:"Bright Path Tutoring", cat:"Education", auv:480000, margin:.20},
+  {name:"Clean Slate Car Wash", cat:"Car wash", auv:1600000, margin:.24},
+  {name:"Patch & Paws Pet Care", cat:"Pet services", auv:720000, margin:.16},
+  {name:"Brick Oven Bros", cat:"Pizza", auv:950000, margin:.12},
+  {name:"Sunday Smash Burgers", cat:"Burgers", auv:1300000, margin:.11},
+];
+const GOALS = ["Fund a new location","Buy more units","Sell some or all","Refinance debt","Get my books in order","Just curious"];
+const WHEN = ["Now","This quarter","This year","No rush"];
+const STATES = ["Arizona","California","Colorado","Florida","Georgia","Idaho","Illinois","Nevada","North Carolina","Ohio","Texas","Utah","Washington","Other"];
+
+const fmt = n => n >= 1e6 ? "$" + (n/1e6).toFixed(n >= 1e7 ? 0 : 1) + "M" : "$" + Math.round(n/1e3) + "K";
+
+const FLOWS = {
+  operator:{sub:"FranWallet", steps:["Your brand","Your goals","Your numbers","Your estimate"]},
+  portfolio:{sub:"CoverPanda portfolio", steps:["Your units","Your portfolio","Save"]},
+  capital:{sub:"Fran-Capital", steps:["Criteria","Quick check","Next step"]},
+};
+
+let S;
+function fresh(door="operator"){
+  S = {door, step:0, brand:null, units:1, state:"", goals:[], when:"", sales:null, connected:false, saved:false,
+       pf:null, cap:{units:3, sales:900000, years:"3–5 years"}};
+}
+
+/* card */
+function renderCard(){
+  const f = FLOWS[S.door];
+  const b = S.brand;
+  $("#cBrand").firstChild.nodeValue = S.door === "portfolio" ? (S.pf ? "Your portfolio" : "Your portfolio")
+    : S.door === "capital" ? "Fran-Capital check" : (b ? b.name : "Your brand");
+  $("#cSub").textContent = S.door === "operator" && b ? b.cat + (S.state ? ", " + S.state : "") : f.sub;
+  const facts = [];
+  if (S.door === "operator"){
+    facts.push(["Locations", b ? S.units : "—"]);
+    facts.push(["Goal", S.goals.length ? (S.goals.length > 1 ? S.goals[0] + " +" + (S.goals.length-1) : S.goals[0]) : "—"]);
+    facts.push(["Timeline", S.when || "—"]);
+  } else if (S.door === "portfolio"){
+    facts.push(["Units", S.pf ? S.pf.length : "—"]);
+    facts.push(["Brands", S.pf ? new Set(S.pf.map(u=>u.brand)).size : "—"]);
+    facts.push(["Off plan", S.pf ? S.pf.filter(u=>u.flag).length : "—"]);
+  } else {
+    facts.push(["Units", S.step >= 1 ? S.cap.units : "—"]);
+    facts.push(["Sales per unit", S.step >= 1 ? fmt(S.cap.sales) : "—"]);
+    facts.push(["Operating", S.step >= 1 ? S.cap.years : "—"]);
+  }
+  $("#cFacts").innerHTML = facts.map(([k,v]) => `<div>${k}<b>${v}</b></div>`).join("");
+  const val = $("#cVal"), lbl = $("#cValLbl");
+  if (S.door === "operator"){
+    lbl.textContent = "Estimated value";
+    const e = estimate();
+    if (e && S.step >= 3){ val.textContent = fmt(e.vLo) + " – " + fmt(e.vHi); val.classList.remove("pending"); }
+    else { val.textContent = "$—"; val.classList.add("pending"); }
+  } else if (S.door === "portfolio"){
+    lbl.textContent = "Trailing 12-month sales";
+    if (S.pf){ val.textContent = fmt(S.pf.reduce((a,u)=>a+u.sales,0)); val.classList.remove("pending"); }
+    else { val.textContent = "$—"; val.classList.add("pending"); }
+  } else {
+    lbl.textContent = "Indicative capital range";
+    if (S.step >= 2){ const c = capRange(); val.textContent = c.fit ? fmt(c.lo) + " – " + fmt(c.hi) : "Not yet"; val.classList.remove("pending"); }
+    else { val.textContent = "$—"; val.classList.add("pending"); }
+  }
+  $("#resetBtn").hidden = !(S.brand || S.pf || S.step > 0);
+}
+function pulse(){ const c=$("#card"); c.classList.remove("pulse"); void c.offsetWidth; c.classList.add("pulse"); }
+
+function estimate(){
+  if (!S.brand) return null;
+  const sales = S.sales ?? S.brand.auv;
+  const ebitda = S.units * sales * S.brand.margin;
+  return {sales, ebitda, vLo:ebitda*2.6, vHi:ebitda*3.8, fLo:ebitda*1.5, fHi:ebitda*3};
+}
+function capRange(){
+  const ebitda = S.cap.units * S.cap.sales * .15;
+  const fit = S.cap.units >= 2 && S.cap.sales >= 500000 && S.cap.years !== "Under 1 year";
+  return {fit, lo:ebitda*1.5, hi:ebitda*3.2};
+}
+
+/* stepper header */
+function renderSteps(){
+  const f = FLOWS[S.door].steps;
+  $("#steps").innerHTML = f.map((_,i)=>`<li class="${i<=S.step?'on':''}"></li>`).join("");
+  $("#stepsLabel").textContent = S.saved ? "Saved" : `Step ${S.step+1} of ${f.length}: ${f[S.step]}`;
+}
+
+function navRow({back=true, next="Continue", ok=true, id="nextBtn"}={}){
+  return `<div class="nav-row">${back && S.step>0 ? '<button class="btn btn-quiet" id="backBtn">Back</button>' : '<span></span>'}
+    ${next ? `<button class="btn btn-solid" id="${id}" ${ok?'':'disabled'}>${next}</button>` : ''}</div>`;
+}
+
+function render(){
+  renderSteps(); renderCard();
+  const st = $("#stage");
+  st.innerHTML = (VIEWS[S.door][S.saved ? "saved" : S.step])();
+  st.classList.remove("fade-in"); void st.offsetWidth; st.classList.add("fade-in");
+  const back = $("#backBtn"); if (back) back.onclick = () => { S.step--; render(); };
+  (WIRE[S.door][S.saved ? "saved" : S.step] || (()=>{}))();
+}
+
+const acctView = (title, help) => () => `
+  <h2>${title}</h2><p class="help">${help}</p>
+  <div class="acct field">
+    <label for="em">Work email</label>
+    <input type="email" id="em" placeholder="you@yourcompany.com" autocomplete="email">
+    <p class="err" id="emErr">Enter an email like name@company.com.</p>
+    <button class="btn btn-solid" id="saveBtn">Create my account</button>
+    <div class="or">or</div>
+    <button class="btn google" id="gBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+    <p class="fine">By creating an account you agree to the Terms and Privacy Policy. Nothing is shared until you choose to share it.</p>
+  </div>${navRow({next:null})}`;
+function wireAcct(){
+  const go = () => { S.saved = true; pulse(); render(); };
+  $("#saveBtn").onclick = () => {
+    const v = $("#em").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ $("#emErr").classList.add("show"); $("#em").focus(); return; }
+    go();
+  };
+  $("#em").onkeydown = e => { if (e.key === "Enter") $("#saveBtn").click(); };
+  $("#gBtn").onclick = go;
+}
+
+const VIEWS = {
+  operator:{
+    0:() => `
+      <h2>Which brand do you operate?</h2>
+      <p class="help">We price against your brand's category benchmarks, then sharpen with your numbers.</p>
+      <div class="field search">
+        <label for="q" class="sr-only" style="position:absolute;left:-9999px">Search your brand</label>
+        <input id="q" type="text" placeholder="Search your brand" autocomplete="off" value="${S.brand ? S.brand.name.replace(/"/g,'&quot;') : ''}">
+        <ul class="results" id="results" role="listbox"></ul>
+      </div>
+      <div class="row2 field" id="unitsRow" ${S.brand?'':'hidden'}>
+        <div><span class="flabel">Locations you own</span>
+          <div class="stepper"><button id="uMinus" aria-label="One fewer location">−</button><output id="uOut" aria-live="polite">${S.units}</output><button id="uPlus" aria-label="One more location">+</button></div>
+        </div>
+        <div><label for="stateSel">Main state</label>
+          <select id="stateSel"><option value="">Choose</option>${STATES.map(s=>`<option ${S.state===s?'selected':''}>${s}</option>`).join("")}</select>
+        </div>
+      </div>
+      ${navRow({ok:!!S.brand})}`,
+    1:() => `
+      <h2>What are you trying to do?</h2>
+      <p class="help">Pick any that apply. This shapes what we show you next, not the estimate.</p>
+      <div class="field"><div class="chips" id="goalChips">${GOALS.map(g=>`<button class="chip-btn" aria-pressed="${S.goals.includes(g)}">${g}</button>`).join("")}</div></div>
+      <div class="field"><span class="flabel">When?</span><div class="chips" id="whenChips">${WHEN.map(w=>`<button class="chip-btn" aria-pressed="${S.when===w}">${w}</button>`).join("")}</div></div>
+      ${navRow({ok:S.goals.length>0})}`,
+    2:() => {
+      const auv = S.brand.auv, v = S.sales ?? auv;
+      const min = Math.round(auv*.4/10000)*10000, max = Math.round(auv*1.8/10000)*10000;
+      return `
+      <h2>Roughly what does a location bring in?</h2>
+      <p class="help">Average sales per location over the last 12 months. A rough number is fine.</p>
+      <div class="field">
+        <div class="slider-val" id="sVal">${fmt(v)} <small>per location, per year</small></div>
+        <input type="range" id="sRange" min="${min}" max="${max}" step="10000" value="${v}" aria-label="Average annual sales per location" ${S.connected?'disabled':''}>
+        <div class="range-ends"><span>${fmt(min)}</span><span>${S.brand.cat} average ${fmt(auv)}</span><span>${fmt(max)}</span></div>
+      </div>
+      <div class="or">or skip the guessing</div>
+      <button class="connect ${S.connected?'done':''}" id="connectBtn">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="#0E5A45" stroke-width="1.6"/><path d="M7 11.5l2.6 2.6L15 8.5" fill="none" stroke="#0E5A45" stroke-width="1.8" ${S.connected?'':'opacity="0"'}/></svg>
+        <div><b>${S.connected ? "QuickBooks connected" : "Connect QuickBooks or your POS"}</b>
+        <span>${S.connected ? `Pulled 12 months for ${S.units} location${S.units>1?'s':''}` : "We read sales only. Read-only, and you can disconnect anytime."}</span></div>
+      </button>
+      ${navRow({next:"See my estimate"})}`;
+    },
+    3:() => {
+      const e = estimate();
+      const g = S.goals;
+      let move = ["Sharpen this number","Connect your books and bank so the range narrows and stays current."];
+      if (g.includes("Sell some or all")) move = ["Fran-Capital can look at your units","Share your wallet with Fran-Capital for a direct, no-obligation review."];
+      else if (g.includes("Fund a new location") || g.includes("Buy more units")) move = ["Take this to lenders in one step","Your wallet becomes the package lenders ask for: sales, P&L, debt and documents."];
+      else if (g.includes("Refinance debt")) move = ["Add your debt schedule","Upload your loans and we'll show what refinancing could free up each month."];
+      return `
+      <h2>Here's where you stand.</h2>
+      <p class="help">${S.connected ? "Based on your connected books." : "Based on your inputs and " + S.brand.cat.toLowerCase() + " benchmarks."} Create an account to save it and watch it move.</p>
+      <div class="readout">
+        <div class="r"><span>Estimated value of ${S.units} location${S.units>1?'s':''}</span><b>${fmt(e.vLo)} – ${fmt(e.vHi)}</b></div>
+        <div class="r"><span>Growth funding you may be able to raise</span><b>${fmt(e.fLo)} – ${fmt(e.fHi)}</b></div>
+        <div class="r"><span>Estimated cash flow (EBITDA)</span><b>${fmt(e.ebitda)} / yr</b></div>
+      </div>
+      <div class="next-move"><b>${move[0]}</b>${move[1]}</div>
+      <p class="fine">Estimates, not offers or appraisals. Your franchisor is not notified.</p>
+      ${navRow({next:"Save to my wallet"})}`;
+    },
+    4: acctView("Save this to your wallet","Your estimate updates as your numbers do. Set up an account to keep it."),
+    saved:() => `
+      <h2>Your wallet is set up.</h2>
+      <p class="help">Check your inbox for a sign-in link. Next, connect your bank and books so your estimate stays current.</p>
+      <div class="readout">
+        <div class="r"><span>Shared with</span><b>No one yet</b></div>
+        <div class="r"><span>Next step</span><b>Connect QuickBooks</b></div>
+      </div>
+      <div class="nav-row"><span></span><a class="btn btn-solid" href="https://franwallet.com/wallet.html">Open my wallet</a></div>`,
+  },
+  portfolio:{
+    0:() => `
+      <h2>Bring in your units.</h2>
+      <p class="help">Upload the unit list you already keep: one row per location with brand, city and sales if you have them.</p>
+      <button class="drop" id="drop"><b>Drop a spreadsheet or click to upload</b><span>CSV or Excel. We'll match columns for you.</span></button>
+      <div class="or">or</div>
+      <button class="btn btn-line" id="sampleBtn" style="width:100%">Use a sample portfolio</button>
+      ${navRow({next:null})}`,
+    1:() => `
+      <h2>Your portfolio at a glance.</h2>
+      <p class="help">Units below 85% of their brand's average are flagged. Connect each operator's wallet to keep this live.</p>
+      <table class="units"><thead><tr><th>Unit</th><th>Brand</th><th class="n">T12 sales</th><th class="n">Status</th></tr></thead><tbody>
+      ${S.pf.map(u=>`<tr><td>${u.city}</td><td>${u.brand}</td><td class="n">${fmt(u.sales)}</td><td class="n"><span class="flag ${u.flag?'':'ok'}">${u.flag?'Off plan':'On plan'}</span></td></tr>`).join("")}
+      </tbody></table>
+      ${navRow({next:"Save portfolio"})}`,
+    2: acctView("Save your portfolio","We'll invite each operator to connect their FranWallet so your view stays current. They approve what you see."),
+    saved:() => `
+      <h2>Your portfolio is saved.</h2>
+      <p class="help">Check your inbox to sign in. Operator invites go out when you send them, not before.</p>
+      <div class="nav-row"><span></span><button class="btn btn-solid" id="againBtn">Done</button></div>`,
+  },
+  capital:{
+    0:() => `
+      <h2>What Fran-Capital looks for</h2>
+      <p class="help">Fran-Capital funds growth, recapitalizes, or buys units directly. Units that usually qualify:</p>
+      <ul class="crit">
+        <li>Two or more operating locations</li>
+        <li>$500K or more in annual sales per location</li>
+        <li>At least one year of operating history</li>
+        <li>Books that reconcile to bank statements</li>
+      </ul>
+      ${navRow({next:"Check my units"})}`,
+    1:() => `
+      <h2>A quick check</h2>
+      <p class="help">Three answers. No documents yet.</p>
+      <div class="row2 field">
+        <div><span class="flabel">Locations</span>
+          <div class="stepper"><button id="cMinus" aria-label="One fewer location">−</button><output id="cOut">${S.cap.units}</output><button id="cPlus" aria-label="One more location">+</button></div></div>
+        <div><label for="yrs">Operating for</label>
+          <select id="yrs">${["Under 1 year","1–3 years","3–5 years","5+ years"].map(y=>`<option ${S.cap.years===y?'selected':''}>${y}</option>`).join("")}</select></div>
+      </div>
+      <div class="field">
+        <div class="slider-val" id="cVal2">${fmt(S.cap.sales)} <small>average sales per location</small></div>
+        <input type="range" id="cRange" min="200000" max="2500000" step="25000" value="${S.cap.sales}" aria-label="Average annual sales per location">
+      </div>
+      ${navRow({next:"See where I stand"})}`,
+    2:() => {
+      const c = capRange();
+      return `
+      <h2>${c.fit ? "Worth a conversation." : "Not yet, but close."}</h2>
+      <p class="help">${c.fit
+        ? "Your units fit Fran-Capital's criteria. Save your wallet and share it with Fran-Capital for a direct review."
+        : "Your units don't meet every criterion yet. Build your wallet now and we'll tell you when they do."}</p>
+      <p class="fine">Indicative only. Not an offer or a commitment to lend.</p>
+      ${navRow({next:"Continue"})}`;
+    },
+    3: acctView("Create your wallet","Fran-Capital reviews from your wallet, so there's no data room to build. You choose when to share it."),
+    saved:() => `
+      <h2>You're in.</h2>
+      <p class="help">Check your inbox to sign in. When your wallet is ready, share it with Fran-Capital from the Sharing tab.</p>
+      <div class="nav-row"><span></span><button class="btn btn-solid" id="againBtn">Done</button></div>`,
+  },
+};
+FLOWS.operator.steps.push("Save"); FLOWS.portfolio.steps = ["Your units","Your portfolio","Save"]; FLOWS.capital.steps = ["Criteria","Quick check","Where you stand","Save"];
+
+const WIRE = {
+  operator:{
+    0:() => {
+      const q = $("#q"), res = $("#results");
+      const draw = () => {
+        const t = q.value.trim().toLowerCase();
+        if (!t || (S.brand && q.value === S.brand.name)){ res.innerHTML = ""; return; }
+        const hits = BRANDS.filter(b => b.name.toLowerCase().includes(t) || b.cat.toLowerCase().includes(t));
+        res.innerHTML = hits.map((b,i)=>`<li><button data-i="${BRANDS.indexOf(b)}" role="option"><span>${b.name}</span><span class="cat">${b.cat}</span></button></li>`).join("")
+          + `<li><button data-new="1"><span>Add "${q.value.trim().replace(/</g,'&lt;')}"</span><span class="cat">New brand</span></button></li>`;
+        res.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+          S.brand = btn.dataset.new ? {name:q.value.trim(), cat:"Franchise", auv:800000, margin:.14} : BRANDS[+btn.dataset.i];
+          S.sales = null; S.connected = false; pulse(); render();
+          setTimeout(()=>$("#stateSel") && $("#stateSel").focus(), 50);
+        });
+      };
+      q.oninput = () => { if (S.brand && q.value !== S.brand.name){ S.brand = null; $("#unitsRow").hidden = true; $("#nextBtn").disabled = true; renderCard(); } draw(); };
+      if (!S.brand && booted) q.focus();
+      if (S.brand){
+        $("#uMinus").onclick = () => { S.units = Math.max(1,S.units-1); $("#uOut").textContent = S.units; renderCard(); };
+        $("#uPlus").onclick = () => { S.units = Math.min(200,S.units+1); $("#uOut").textContent = S.units; renderCard(); };
+        $("#stateSel").onchange = e => { S.state = e.target.value; renderCard(); };
+      }
+      $("#nextBtn").onclick = () => { S.step = 1; render(); };
+    },
+    1:() => {
+      document.querySelectorAll("#goalChips .chip-btn").forEach(b => b.onclick = () => {
+        const g = b.textContent; S.goals = S.goals.includes(g) ? S.goals.filter(x=>x!==g) : [...S.goals, g];
+        b.setAttribute("aria-pressed", S.goals.includes(g)); $("#nextBtn").disabled = !S.goals.length; renderCard();
+      });
+      document.querySelectorAll("#whenChips .chip-btn").forEach(b => b.onclick = () => {
+        S.when = b.textContent;
+        document.querySelectorAll("#whenChips .chip-btn").forEach(x => x.setAttribute("aria-pressed", x === b)); renderCard();
+      });
+      $("#nextBtn").onclick = () => { S.step = 2; render(); };
+    },
+    2:() => {
+      const r = $("#sRange");
+      r.oninput = () => { S.sales = +r.value; $("#sVal").firstChild.nodeValue = fmt(S.sales) + " "; };
+      $("#connectBtn").onclick = () => {
+        if (S.connected) return;
+        S.connected = true; S.sales = Math.round(S.brand.auv * 1.07 / 1000) * 1000; render();
+      };
+      $("#nextBtn").onclick = () => { if (S.sales == null) S.sales = S.brand.auv; S.step = 3; pulse(); render(); };
+    },
+    3:() => { $("#nextBtn").onclick = () => { S.step = 4; render(); setTimeout(()=>$("#em").focus(),50); }; },
+    4: wireAcct,
+    saved:() => {},
+  },
+  portfolio:{
+    0:() => {
+      const load = () => {
+        S.pf = [
+          {city:"Boise, ID", brand:"Copper Kettle Coffee", sales:910000, flag:false},
+          {city:"Meridian, ID", brand:"Copper Kettle Coffee", sales:670000, flag:true},
+          {city:"Nampa, ID", brand:"Copper Kettle Coffee", sales:820000, flag:false},
+          {city:"Mesa, AZ", brand:"Northside Fitness", sales:1240000, flag:false},
+          {city:"Gilbert, AZ", brand:"Northside Fitness", sales:880000, flag:true},
+          {city:"Tempe, AZ", brand:"Scoop Street Creamery", sales:705000, flag:false},
+        ];
+        S.step = 1; pulse(); render();
+      };
+      const d = $("#drop");
+      d.onclick = load; $("#sampleBtn").onclick = load;
+      d.ondragover = e => { e.preventDefault(); d.classList.add("over"); };
+      d.ondragleave = () => d.classList.remove("over");
+      d.ondrop = e => { e.preventDefault(); load(); };
+    },
+    1:() => { $("#nextBtn").onclick = () => { S.step = 2; render(); }; },
+    2: wireAcct,
+    saved:() => { $("#againBtn").onclick = () => { fresh("operator"); setDoor("operator"); }; },
+  },
+  capital:{
+    0:() => { $("#nextBtn").onclick = () => { S.step = 1; render(); }; },
+    1:() => {
+      $("#cMinus").onclick = () => { S.cap.units = Math.max(1,S.cap.units-1); $("#cOut").textContent = S.cap.units; renderCard(); };
+      $("#cPlus").onclick = () => { S.cap.units = Math.min(200,S.cap.units+1); $("#cOut").textContent = S.cap.units; renderCard(); };
+      $("#yrs").onchange = e => { S.cap.years = e.target.value; renderCard(); };
+      const r = $("#cRange"); r.oninput = () => { S.cap.sales = +r.value; $("#cVal2").firstChild.nodeValue = fmt(S.cap.sales) + " "; renderCard(); };
+      $("#nextBtn").onclick = () => { S.step = 2; pulse(); render(); };
+    },
+    2:() => { $("#nextBtn").onclick = () => { S.step = 3; render(); }; },
+    3: wireAcct,
+    saved:() => { $("#againBtn").onclick = () => { fresh("operator"); setDoor("operator"); }; },
+  },
+};
+
+function setDoor(door){
+  if (S.door !== door) fresh(door);
+  document.querySelectorAll(".door").forEach(d => d.setAttribute("aria-pressed", d.dataset.door === door));
+  render();
+}
+document.querySelectorAll("[data-door]").forEach(el => el.addEventListener("click", e => {
+  e.preventDefault(); setDoor(el.dataset.door);
+  if (window.matchMedia("(max-width:920px)").matches || el.tagName === "A") $("#panel").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"start"});
+}));
+$("#resetBtn").onclick = () => { fresh(S.door); render(); };
+
+let booted = false;
+fresh(); render(); booted = true;
+</script>
