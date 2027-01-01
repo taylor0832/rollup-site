@@ -2,48 +2,52 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FranWallet — See what your locations can raise</title>
-<meta name="claude:search" content="A clickable landing page and sign-up flow prototype for a franchise operator wallet. Visitors pick their brand, units, what the money is for, sales and existing loans, then see a funding range and lender-readiness checklist on a green wallet card before creating an account. Three doors cover operators, portfolio managers and a capital arm. Resembles a fintech onboarding funnel or price-discovery tool.">
+<title>FranWallet funding front door</title>
+<meta name="claude:search" content="A clickable landing page and sign-up flow prototype for a franchise owner wallet, in the FranWallet brand with serif headlines, deep green and a rust button. Visitors pick their brand, stores, what the money is for, sales and existing loans, then see a funding range and a lender checklist on a green wallet card before signing up by email. Three doors cover owners, portfolio managers and a capital arm, with a pricing band. Resembles a fintech onboarding funnel.">
 <meta name="description" content="See what your franchise locations could raise, and what lenders will ask for.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght@9..144,500..700&display=swap">
 <style>
-  :root{
-    --ink:#17201C;
-    --muted:#55625C;
+  :root{color-scheme:light;
+    --ink:#173B32;
+    --muted:#566B63;
     --paper:#FFFFFF;
-    --field:#EDF1EE;
-    --line:#D6DEDA;
-    --green:#0E5A45;
-    --green-deep:#093D2F;
-    --green-tint:#DCEBE4;
-    --brass:#D9A92B;
-    --brass-soft:#F6E7B8;
-    --danger:#A3321F;
-    --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
+    --field:#F5F7F4;
+    --cream:#F7F4EC;
+    --line:#DCE5DF;
+    --green:#164F43;
+    --green-deep:#0A3D3D;
+    --green-tint:#E3EFE8;
+    --rust:#A94425;
+    --rust-deep:#8E3519;
+    --coral:#E8734A;
+    --coral-soft:#FFF0E8;
+    --danger:#A94425;
+    --sans:"DM Sans","Helvetica Neue",Arial,sans-serif;
+    --serif:"Fraunces",Georgia,serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);overflow-x:clip;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
   button,input,select{font:inherit;color:inherit}
   button{cursor:pointer;border:none;background:none}
   a{color:inherit}
   :focus-visible{outline:2.5px solid var(--green);outline-offset:2px;border-radius:6px}
-  h1,h2,h3{font-stretch:118%;font-weight:760;letter-spacing:-0.02em;line-height:1.05;text-wrap:balance}
+  h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-0.015em;line-height:1.08;text-wrap:balance;color:var(--ink)}
 
   /* top bar */
   .top{display:flex;align-items:center;gap:28px;padding:16px clamp(20px,4vw,48px);border-bottom:1px solid var(--line)}
-  .mark{display:flex;align-items:center;gap:9px;text-decoration:none;font-stretch:118%;font-weight:780;font-size:1.25rem;letter-spacing:-0.03em}
+  .mark{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:var(--serif);font-weight:700;font-size:1.3rem;letter-spacing:-0.01em;color:var(--ink)}
   .mark svg{flex:none}
-  .top nav{display:flex;gap:22px;font-size:.94rem;color:var(--muted)}
-  .top nav a{text-decoration:none}
+  .top nav{display:flex;gap:24px;font-size:.94rem;color:var(--muted);margin-left:auto}
+  .top nav a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
   .top nav a:hover{color:var(--ink)}
-  .top .right{margin-left:auto;display:flex;gap:10px;align-items:center}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:620;border-radius:10px;padding:11px 18px;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,transform .12s ease}
+  .top .right{margin-left:12px;display:flex;gap:10px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;border-radius:8px;padding:12px 20px;min-height:44px;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,transform .12s ease}
   .btn:active{transform:scale(.98)}
-  .btn-solid{background:var(--green);color:#fff}
-  .btn-solid:hover{background:var(--green-deep)}
-  .btn-solid:disabled{background:#9DB3AA;cursor:not-allowed}
-  .btn-line{border:1.5px solid var(--line);background:#fff}
+  .btn-solid{background:var(--rust);color:#fff}
+  .btn-solid:hover{background:var(--rust-deep)}
+  .btn-solid:disabled{background:#C9B3AA;cursor:not-allowed}
+  .btn-line{border:1.5px solid #C8D9CF;background:#fff;color:var(--ink)}
   .btn-line:hover{border-color:var(--ink)}
   .btn-quiet{color:var(--muted);padding:11px 6px}
   .btn-quiet:hover{color:var(--ink)}
@@ -65,7 +69,7 @@
   .door .chev{grid-row:1 / span 2;grid-column:2;color:var(--muted)}
 
   /* panel */
-  .panel{background:var(--field);border-radius:22px;padding:clamp(18px,3vw,28px);position:sticky;top:20px}
+  .panel{background:var(--field);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px);position:sticky;top:20px}
   .steps{display:flex;gap:6px;list-style:none;margin-bottom:16px}
   .steps li{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background-color .3s ease}
   .steps li.on{background:var(--green)}
@@ -73,23 +77,22 @@
 
   /* the wallet card: the one bold element */
   .card{position:relative;border-radius:18px;padding:20px 22px 18px;color:#fff;background:
-      radial-gradient(120% 140% at 100% 0%, #13745A 0%, transparent 55%),
+      radial-gradient(120% 140% at 100% 0%, #1E6B5A 0%, transparent 55%),
       linear-gradient(160deg,var(--green) 0%,var(--green-deep) 100%);
     box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 18px 40px -22px rgba(9,61,47,.7);
     min-height:196px;display:flex;flex-direction:column;overflow:hidden}
   .card::after{content:"";position:absolute;right:-40px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(255,255,255,.09);box-shadow:0 0 0 26px rgba(255,255,255,.03)}
   .card-top{display:flex;align-items:center;gap:12px}
-  .chip{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--brass-soft),var(--brass));position:relative;flex:none}
-  .chip::before{content:"";position:absolute;inset:7px 0;border-top:1px solid rgba(23,32,28,.25);border-bottom:1px solid rgba(23,32,28,.25)}
-  .card-brand{font-stretch:118%;font-weight:720;font-size:1.15rem;letter-spacing:-0.01em;line-height:1.15}
-  .card-brand small{display:block;font-stretch:100%;font-weight:450;font-size:.82rem;color:rgba(255,255,255,.7);letter-spacing:0}
+  .chip{width:40px;height:34px;flex:none}
+  .card-brand{font-family:var(--serif);font-weight:650;font-size:1.2rem;letter-spacing:-0.01em;line-height:1.15}
+  .card-brand small{display:block;font-family:var(--sans);font-weight:450;font-size:.82rem;color:rgba(255,255,255,.7);letter-spacing:0}
   .card-reset{margin-left:auto;white-space:nowrap;flex:none;font-size:.82rem;color:rgba(255,255,255,.75);padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22)}
   .card-reset:hover{color:#fff;border-color:rgba(255,255,255,.5)}
   .card-facts{display:flex;gap:22px;margin-top:18px;font-size:.84rem;color:rgba(255,255,255,.72);flex-wrap:wrap}
   .card-facts b{display:block;color:#fff;font-weight:620;font-size:.98rem}
   .card-value{margin-top:auto;padding-top:16px;position:relative;z-index:1}
   .card-value .lbl{font-size:.84rem;color:rgba(255,255,255,.72)}
-  .card-value .amt{font-stretch:112%;font-weight:760;font-size:clamp(1.6rem,4vw,2.1rem);letter-spacing:-0.02em;line-height:1.1}
+  .card-value .amt{font-family:var(--serif);font-weight:650;font-size:clamp(1.6rem,4vw,2.1rem);letter-spacing:-0.02em;line-height:1.1}
   .card-value .amt.pending{color:rgba(255,255,255,.35)}
 
   /* step body */
@@ -117,8 +120,8 @@
   .chip-btn{padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:.95rem;background:#fff;transition:border-color .12s ease,background-color .12s ease}
   .chip-btn:hover{border-color:var(--ink)}
   .chip-btn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-  .slider-val{font-stretch:112%;font-weight:740;font-size:1.7rem;letter-spacing:-0.02em}
-  .slider-val small{font-stretch:100%;font-weight:450;font-size:.9rem;color:var(--muted)}
+  .slider-val{font-family:var(--serif);font-weight:650;font-size:1.7rem;letter-spacing:-0.02em}
+  .slider-val small{font-family:var(--sans);font-weight:450;font-size:.9rem;color:var(--muted)}
   input[type=range]{width:100%;margin-top:10px;accent-color:var(--green);height:28px}
   .range-ends{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
   .or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:.85rem}
@@ -146,7 +149,8 @@
   .checks li.ok::before{background:var(--green);border-color:var(--green)}
   .checks b{font-weight:550;color:var(--muted);white-space:nowrap}
   .checks li.ok b{color:var(--green)}
-  .next-move{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--brass-soft);font-size:.95rem}
+  .next-move{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--coral-soft);font-size:.95rem}
+  .next-move .price{display:block;margin-top:6px;font-size:.88rem;color:var(--muted)}
   .next-move b{display:block;margin-bottom:2px}
   .fine{margin-top:12px;font-size:.8rem;color:var(--muted)}
   .acct input[type=email],.acct input[type=tel],.acct input[type=text]{width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px}
@@ -163,20 +167,20 @@
   table.units th{text-align:left;font-weight:600;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line)}
   table.units td{padding:8px 6px;border-bottom:1px solid var(--line)}
   table.units td.n,table.units th.n{text-align:right}
-  .flag{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:999px;background:var(--brass-soft)}
+  .flag{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--coral-soft);color:var(--rust-deep)}
   .flag.ok{background:var(--green-tint)}
   .crit{list-style:none;margin-top:14px;display:grid;gap:8px;font-size:.95rem}
   .crit li{display:flex;gap:10px}
-  .crit li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--brass);margin-top:8px}
+  .crit li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-top:8px}
 
   /* how it fits */
-  .fit{background:var(--field);padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px)}
+  .fit{background:var(--cream);padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px)}
   .fit-in{max-width:1180px;margin:0 auto}
   .fit h2{font-size:clamp(1.8rem,3.4vw,2.6rem);max-width:20ch}
   .fit .lede{margin-top:14px;color:var(--muted);max-width:60ch;font-size:1.08rem}
   .flow{margin-top:40px;display:grid;grid-template-columns:1.1fr auto 1fr;gap:20px;align-items:center}
   .hub{background:linear-gradient(160deg,var(--green),var(--green-deep));color:#fff;border-radius:20px;padding:24px}
-  .hub h3{font-size:1.35rem}
+  .hub h3{font-size:1.45rem;color:#fff}
   .hub p{margin-top:8px;color:rgba(255,255,255,.78);font-size:.96rem}
   .hub ul{margin-top:14px;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
   .hub li{font-size:.82rem;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12)}
@@ -187,6 +191,21 @@
   .spoke h3{font-size:1.12rem}
   .spoke .for{font-size:.88rem;color:var(--muted);margin-top:2px}
   .spoke p{margin-top:8px;font-size:.95rem}
+  .spoke .now{display:inline-block;margin-top:10px;font-size:.82rem;padding:3px 10px;border-radius:999px;background:var(--green-tint);color:var(--green)}
+  .spoke .now.later{background:var(--coral-soft);color:var(--rust-deep)}
+  /* pricing */
+  .price-band{padding:clamp(48px,7vw,88px) clamp(20px,4vw,48px)}
+  .price-in{max-width:1180px;margin:0 auto}
+  .price-band h2{font-size:clamp(1.8rem,3.4vw,2.6rem)}
+  .price-band .lede{margin-top:12px;color:var(--muted);max-width:60ch}
+  .plans{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+  .plan{border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px}
+  .plan.pick{border-color:var(--green);box-shadow:0 0 0 3px var(--green-tint)}
+  .plan h3{font-size:1.2rem}
+  .plan .amt{font-family:var(--serif);font-size:2.2rem;font-weight:600;line-height:1}
+  .plan .amt small{font-family:var(--sans);font-size:.9rem;color:var(--muted);font-weight:450}
+  .plan p{font-size:.95rem;color:var(--muted)}
+  .price-fine{margin-top:16px;font-size:.84rem;color:var(--muted);max-width:80ch}
   footer{padding:28px clamp(20px,4vw,48px);font-size:.84rem;color:var(--muted);max-width:1280px;margin:0 auto}
   footer p + p{margin-top:6px}
 
@@ -217,40 +236,41 @@
 
 <header class="top">
   <a class="mark" href="#" aria-label="FranWallet home">
-    <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="1" y="4" width="24" height="17" rx="4" fill="#0E5A45"/><path d="M4 4 L17 1.2 a2 2 0 0 1 2.4 1.6 L19.6 4" fill="none" stroke="#0E5A45" stroke-width="2"/><rect x="16" y="10" width="9" height="5" rx="2.5" fill="#D9A92B"/></svg>
+    <svg width="36" height="36" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#0A3D3D"/><g transform="translate(0 12) scale(1 .84)"><path fill="#fff" d="M42 104C42 85 54 73 73 70L180 51C191 49 199 57 199 68V70L76 92C63 94 56 102 56 115V169C56 176 59 183 64 188C49 182 42 170 42 154Z"/><path fill="#E8734A" d="M56 125C56 111 65 103 79 100L191 80C203 78 212 86 212 98V101L83 124C71 126 62 132 56 140Z"/><path fill="#fff" d="M84 130L194 111C207 109 218 118 218 131V142H190C174 142 162 154 162 170C162 186 174 198 190 198H218V202C218 216 208 226 194 226H88C68 226 56 213 56 193V164C56 147 67 133 84 130Z"/><path fill="#fff" d="M190 153H220V187H190C180 187 173 180 173 170C173 160 180 153 190 153Z"/></g></svg>
     FranWallet
   </a>
   <nav aria-label="Primary">
     <a href="#fit">How it fits together</a>
     <a href="#" data-door="portfolio">For portfolios</a>
     <a href="#" data-door="capital">Fran-Capital</a>
+    <a href="#pricing">Pricing</a>
   </nav>
   <div class="right">
-    <a class="btn btn-quiet" href="#">Sign in</a>
-    <a class="btn btn-line" href="#panel" data-door="operator">See what you can raise</a>
+    <a class="btn btn-line" href="https://franwallet.com/wallet.html">Sign in</a>
+    
   </div>
 </header>
 
 <main class="hero">
   <div class="pitch">
     <div class="pitch-top">
-      <h1>See what your locations can raise.</h1>
-      <p class="lede">Name your brand and answer three questions. In about two minutes you'll see a funding range for your next location, refinance or remodel, and exactly what lenders will ask you for. Free.</p>
+      <h1>See what your stores could raise.</h1>
+      <p class="lede">Name your brand and answer three questions. In about two minutes you'll see a funding range for your next location, refinance or remodel, and which records a lender will ask for. Then your free Wallet keeps those records together, with the date on every figure.</p>
     </div>
     <div class="pitch-bottom">
       <ul class="trust">
-        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Built for franchise lending:</b> the sales, P&amp;L and debt schedule lenders ask for, in one place.</span></li>
-        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>You decide who sees your wallet:</b> lenders, buyers, your accountant, or no one.</span></li>
-        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Estimates, not offers.</b> Connecting your books turns them into numbers lenders can verify.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>One Wallet for every store:</b> cash, books, payroll, debt and company papers, each with its source and date.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Lender and buyer rooms you control:</b> choose exactly what they see, with links that expire and that you can revoke.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Estimates, not offers.</b> Connecting QuickBooks and your bank turns them into numbers a lender can check.</span></li>
       </ul>
       <p class="doors-head" id="doors-head">Choose how you're coming in</p>
       <div class="doors" role="group" aria-labelledby="doors-head">
         <button class="door" data-door="operator" aria-pressed="true">
-          <span class="who">I run franchise locations</span><span class="prod">FranWallet: your funding range and a lender-ready profile</span>
+          <span class="who">I run franchise locations</span><span class="prod">FranWallet: your funding range, then a free Wallet for each store</span>
           <svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         </button>
         <button class="door" data-door="portfolio" aria-pressed="false">
-          <span class="who">I manage a portfolio of units</span><span class="prod">CoverPanda: every location's performance in one view</span>
+          <span class="who">I manage a portfolio of units</span><span class="prod">CoverPanda: every store's sales, labor and cash on one page</span>
           <svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         </button>
         <button class="door" data-door="capital" aria-pressed="false">
@@ -266,7 +286,7 @@
     <p class="steps-label" id="stepsLabel"></p>
     <div class="card" id="card" aria-live="polite">
       <div class="card-top">
-        <span class="chip" aria-hidden="true"></span>
+        <svg class="chip" viewBox="30 44 202 168" aria-hidden="true"><g transform="translate(0 12) scale(1 .84)"><path fill="#fff" d="M42 104C42 85 54 73 73 70L180 51C191 49 199 57 199 68V70L76 92C63 94 56 102 56 115V169C56 176 59 183 64 188C49 182 42 170 42 154Z"/><path fill="#E8734A" d="M56 125C56 111 65 103 79 100L191 80C203 78 212 86 212 98V101L83 124C71 126 62 132 56 140Z"/><path fill="#fff" d="M84 130L194 111C207 109 218 118 218 131V142H190C174 142 162 154 162 170C162 186 174 198 190 198H218V202C218 216 208 226 194 226H88C68 226 56 213 56 193V164C56 147 67 133 84 130Z"/><path fill="#fff" d="M190 153H220V187H190C180 187 173 180 173 170C173 160 180 153 190 153Z"/></g></svg>
         <div class="card-brand" id="cBrand">Your brand<small id="cSub">FranWallet</small></div>
         <button class="card-reset" id="resetBtn" hidden>Start over</button>
       </div>
@@ -282,13 +302,13 @@
 
 <section class="fit" id="fit" aria-labelledby="h-fit">
   <div class="fit-in">
-    <h2 id="h-fit">One wallet per operator. Three ways it gets used.</h2>
-    <p class="lede">Operators build their wallet once: units, sales, debt, documents. Portfolios watch it and capital acts on it, but only with the operator's permission.</p>
+    <h2 id="h-fit">One Wallet per store. Three ways it gets used.</h2>
+    <p class="lede">Owners build each store's Wallet once, and Fran keeps it current: cash, books, payroll, labor, debt and documents. Portfolios read it and capital acts on it, only when the owner shares it.</p>
     <div class="flow">
       <div class="hub">
         <h3>FranWallet</h3>
-        <p>For operators. A living, lender-ready profile of every unit you own, with your funding range kept current.</p>
-        <ul><li>Unit sales</li><li>Bank and card feeds</li><li>Debt schedule</li><li>P&amp;L</li><li>Documents</li></ul>
+        <p>For owners. Each store's records in one place, a weekly labor plan drafted for one approval, and a morning brief that says what needs you.</p>
+        <ul><li>Bank via Plaid</li><li>QuickBooks</li><li>Payroll and hours</li><li>Debt schedule</li><li>Lease and franchise papers</li><li>Lender and buyer rooms</li></ul>
       </div>
       <div class="share">
         <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 10h34M28 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -298,21 +318,36 @@
         <div class="spoke">
           <h3>CoverPanda</h3>
           <p class="for">For multi-unit platforms, portfolio companies and investors</p>
-          <p>Every location's sales, margin and debt in one view. Flag the units drifting off plan before the quarter closes.</p>
+          <p>All stores on one page: sales, labor against goal and cash, grouped by the companies that own them. See which stores are off plan before the month closes.</p>
+          <span class="now">Builds on the Wallet's All stores view</span>
         </div>
         <div class="spoke">
           <h3>Fran-Capital</h3>
           <p class="for">Direct capital for operators who qualify</p>
-          <p>Growth funding, recapitalizations, or a direct offer to buy units, underwritten from the wallet instead of a data room.</p>
+          <p>Growth funding, recapitalizations, or a direct offer to buy units, reviewed from a lender room in the Wallet instead of a separate data room.</p>
+          <span class="now later">Planned, not yet offered</span>
         </div>
       </div>
     </div>
   </div>
 </section>
 
+<section class="price-band" id="pricing" aria-labelledby="h-price">
+  <div class="price-in">
+    <h2 id="h-price">Your first Wallet is free.</h2>
+    <p class="lede">The same plans as franwallet.com. Lender and buyer rooms come with Location Pro.</p>
+    <div class="plans">
+      <div class="plan"><h3>Free Wallet</h3><div class="amt">$0</div><p>Connect supported accounts, import payroll and debt, and store documents privately. No card required.</p></div>
+      <div class="plan pick"><h3>Location Pro</h3><div class="amt">$49 <small>/ location / month</small></div><p>Everything in Free, plus expiring lender and buyer rooms and monthly debt-payment reviews.</p></div>
+      <div class="plan"><h3>Founding membership</h3><div class="amt">$299 <small>one time</small></div><p>Lifetime Wallet Pro software access and a 30-minute onboarding call with the founder.</p></div>
+    </div>
+    <p class="price-fine">Prices are USD before tax. Services from providers are priced separately. Full terms at franwallet.com.</p>
+  </div>
+</section>
+
 <footer>
   <p>Prototype. Brands and figures are illustrative. Funding ranges and values come from category benchmarks and your inputs; they are not appraisals, offers, or commitments to lend.</p>
-  <p>FranWallet, CoverPanda and Fran-Capital share one data layer. Nothing is shared between them without the operator's consent.</p>
+  <p>FranWallet, CoverPanda and Fran-Capital share one data layer. Nothing is shared between them without the owner's consent.</p>
 </footer>
 
 <script>
@@ -425,13 +460,13 @@ function render(){
 const acctView = (title, help) => () => `
   <h2>${title}</h2><p class="help">${help}</p>
   <div class="acct field">
-    <label for="em">Work email</label>
+    <label for="em">Email</label>
     <input type="email" id="em" placeholder="you@yourcompany.com" autocomplete="email">
     <p class="err" id="emErr">Enter an email like name@company.com.</p>
-    <button class="btn btn-solid" id="saveBtn">Create my account</button>
+    <button class="btn btn-solid" id="saveBtn">Continue with email</button>
     <div class="or">or</div>
     <button class="btn google" id="gBtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
-    <p class="fine">By creating an account you agree to the Terms and Privacy Policy. Nothing is shared until you choose to share it.</p>
+    <p class="fine">No password or card needed. We'll email you a secure link and an 8-digit code. Nothing is shared until you choose to share it.</p>
   </div>${navRow({next:null})}`;
 function wireAcct(){
   const go = () => { S.saved = true; pulse(); render(); };
@@ -484,9 +519,9 @@ const VIEWS = {
         <div class="chips" id="debtChips">${DEBT.map(([l,v])=>`<button class="chip-btn" data-v="${v}" aria-pressed="${S.debt===v}">${l}</button>`).join("")}</div></div>
       <div class="or">or skip the guessing</div>
       <button class="connect ${S.connected?'done':''}" id="connectBtn">
-        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="#0E5A45" stroke-width="1.6"/><path d="M7 11.5l2.6 2.6L15 8.5" fill="none" stroke="#0E5A45" stroke-width="1.8" ${S.connected?'':'opacity="0"'}/></svg>
-        <div><b>${S.connected ? "QuickBooks connected" : "Connect QuickBooks or your POS"}</b>
-        <span>${S.connected ? `Pulled 12 months for ${S.units} location${S.units>1?'s':''}` : "We read sales only. Read-only, and you can disconnect anytime."}</span></div>
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="#164F43" stroke-width="1.6"/><path d="M7 11.5l2.6 2.6L15 8.5" fill="none" stroke="#164F43" stroke-width="1.8" ${S.connected?'':'opacity="0"'}/></svg>
+        <div><b>${S.connected ? "QuickBooks and bank connected" : "Connect QuickBooks and your bank"}</b>
+        <span>${S.connected ? `Sample: 12 months for ${S.units} location${S.units>1?'s':''}` : "Read-only. Fran can't move money or change your books, and you can disconnect anytime."}</span></div>
       </button>
       ${navRow({next:"See what I can raise", ok:S.debt!==null})}`;
     },
@@ -494,17 +529,18 @@ const VIEWS = {
       const e = estimate();
       const g = S.goals;
       const ready = [
-        ["12 months of sales", S.connected ? "Verified" : "Self-reported", S.connected],
-        ["Bank statements", S.connected ? "Connected" : "Not yet", S.connected],
-        ["Existing loans", S.debt === 0 ? "None" : "Self-reported", S.debt === 0],
-        ["Profit and loss", "Not yet", false],
+        ["12 months of sales", S.connected ? "From QuickBooks" : "Your estimate", S.connected],
+        ["Bank accounts", S.connected ? "Connected" : "Not yet", S.connected],
+        ["Profit and loss", S.connected ? "From QuickBooks" : "Not yet", S.connected],
+        ["Debt schedule and lender statements", S.debt === 0 ? "No loans" : "Your estimate", S.debt === 0],
+        ["Lease and franchise agreement", "Not yet", false],
         ["Last two tax returns", "Not yet", false],
       ];
       const done = ready.filter(r => r[2]).length;
-      let move = ["Take this to lenders in one step","Finish your checklist and share your wallet with franchise lenders. It replaces the usual document chase."];
+      let move = ["Take this to lenders in one step","Finish your checklist, then open a lender room: the lender sees only what you pick, through a link that expires."];
       if (g.includes("Sell some or all")) move = ["Fran-Capital can look at your units","Share your wallet with Fran-Capital for a direct, no-obligation review."];
       else if (g.includes("Refinance debt")) move = ["Add your loan statements","Upload them and we'll show what refinancing could free up each month."];
-      else if (!S.connected) move = ["Turn this range into a number lenders trust","Connect QuickBooks and your bank. Verified sales move you up the checklist and usually narrow the range."];
+      else if (!S.connected) move = ["Turn this range into a number a lender can check","Connect QuickBooks and your bank through Plaid. Connected records move you up the checklist and usually narrow the range."];
       return `
       <h2>${e.fHi > 0 ? "Here's what you could raise." : "Not much room to borrow yet."}</h2>
       <p class="help">${S.connected ? "Based on your connected books" : "Based on your inputs and " + S.brand.cat.toLowerCase() + " benchmarks"}, after your existing loans. Create an account to save it and watch it move.</p>
@@ -517,19 +553,19 @@ const VIEWS = {
         <div class="readiness" aria-hidden="true"><i style="width:${done/ready.length*100}%"></i></div>
         <ul class="checks">${ready.map(r=>`<li class="${r[2]?'ok':''}"><span>${r[0]}</span><b>${r[1]}</b></li>`).join("")}</ul>
       </div>
-      <div class="next-move"><b>${move[0]}</b>${move[1]}</div>
+      <div class="next-move"><b>${move[0]}</b>${move[1]}<span class="price">Your Wallet is free. Lender rooms come with Location Pro, $49 per location a month.</span></div>
       <p class="fine">Estimates, not offers or commitments to lend. Final terms depend on the lender and your franchisor's financing requirements.</p>
       ${navRow({next:"Save to my wallet"})}`;
     },
-    4: acctView("Save this to your wallet","Your funding range updates as your numbers do. Set up an account to keep it and finish your lender checklist."),
+    4: acctView("Save this to your Wallet","Your funding range updates as your records do. Your first Wallet is free."),
     saved:() => `
-      <h2>Your wallet is set up.</h2>
-      <p class="help">Check your inbox for a sign-in link. Next, connect your bank and books to verify your numbers and move up your lender checklist.</p>
+      <h2>Your Wallet is set up.</h2>
+      <p class="help">Check your email for a secure link and an 8-digit code. Next, connect your bank and QuickBooks so your checklist moves on its own.</p>
       <div class="readout">
         <div class="r"><span>Shared with</span><b>No one yet</b></div>
-        <div class="r"><span>Next step</span><b>Connect QuickBooks</b></div>
+        <div class="r"><span>Next step</span><b>Connect your bank</b></div>
       </div>
-      <div class="nav-row"><span></span><a class="btn btn-solid" href="https://franwallet.com/wallet.html">Open my wallet</a></div>`,
+      <div class="nav-row"><a class="btn btn-quiet" href="https://franwallet.com/wallet.html?demo=1">Open the sample store</a><a class="btn btn-solid" href="https://franwallet.com/wallet.html">Open my Wallet</a></div>`,
   },
   portfolio:{
     0:() => `
@@ -546,7 +582,7 @@ const VIEWS = {
       ${S.pf.map(u=>`<tr><td>${u.city}</td><td>${u.brand}</td><td class="n">${fmt(u.sales)}</td><td class="n"><span class="flag ${u.flag?'':'ok'}">${u.flag?'Off plan':'On plan'}</span></td></tr>`).join("")}
       </tbody></table>
       ${navRow({next:"Save portfolio"})}`,
-    2: acctView("Save your portfolio","We'll invite each operator to connect their FranWallet so your view stays current. They approve what you see."),
+    2: acctView("Save your portfolio","Each owner you invite connects their store Wallets, so your view stays current. They approve what you see."),
     saved:() => `
       <h2>Your portfolio is saved.</h2>
       <p class="help">Check your inbox to sign in. Operator invites go out when you send them, not before.</p>
@@ -555,7 +591,7 @@ const VIEWS = {
   capital:{
     0:() => `
       <h2>What Fran-Capital looks for</h2>
-      <p class="help">Fran-Capital funds growth, recapitalizes, or buys units directly. Units that usually qualify:</p>
+      <p class="help">Fran-Capital is planned to fund growth, recapitalize, or buy units directly. The units it would look for:</p>
       <ul class="crit">
         <li>Two or more operating locations</li>
         <li>$500K or more in annual sales per location</li>
@@ -587,10 +623,10 @@ const VIEWS = {
       <p class="fine">Indicative only. Not an offer or a commitment to lend.</p>
       ${navRow({next:"Continue"})}`;
     },
-    3: acctView("Create your wallet","Fran-Capital reviews from your wallet, so there's no data room to build. You choose when to share it."),
+    3: acctView("Create your wallet","Fran-Capital would review from a lender room in your Wallet, so there's no separate data room to build. You choose when to share it."),
     saved:() => `
       <h2>You're in.</h2>
-      <p class="help">Check your inbox to sign in. When your wallet is ready, share it with Fran-Capital from the Sharing tab.</p>
+      <p class="help">Check your email to sign in. When your Wallet is ready, you can open a lender room for Fran-Capital and choose what it sees.</p>
       <div class="nav-row"><span></span><button class="btn btn-solid" id="againBtn">Done</button></div>`,
   },
 };
